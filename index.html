@@ -129,6 +129,128 @@
     padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 6;
   }
   .toast.show { opacity: 1; }
+
+  /* ───────── 내 몸 체크: 못 먹은 영양소 · 안 맞는 음식 (추가) ───────── */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px;
+    font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; font-family: inherit;
+    box-shadow: 0 2px 6px rgba(120,70,30,.05);
+  }
+  .chip.on { border-color: var(--brand); background: var(--brand-soft); }
+  .chip.no.on { border-color: #d93a2b; background: #ffdcd6; color: #b8382d; }
+  .chip.eat.on { border-color: #4f9a62; background: #e2f3e4; color: #2f7d44; }
+  .chip .x { margin-left: 4px; opacity: .6; }
+  .body-card { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 3px 10px rgba(120,70,30,.07); display: flex; flex-direction: column; gap: 10px; }
+  .body-card h4 { margin: 0; font-size: 15px; }
+  .body-note { font-size: 12px; color: var(--sub); margin: 0; line-height: 1.5; text-align: center; }
+  .nutri-bar {
+    display: flex; align-items: center; gap: 8px; width: 100%; border: 2px dashed #f4c2a8; background: #fffaf5;
+    border-radius: 14px; padding: 10px 12px; font-size: 13px; font-weight: 700; color: var(--ink);
+    cursor: pointer; text-align: left; font-family: inherit; line-height: 1.5;
+  }
+  .nutri-bar .arrow { margin-left: auto; color: var(--brand); font-size: 18px; flex: none; }
+  .nutri-bar .miss-n { color: #2c5f9e; }
+  .nutri-bar .no-n { color: #b8382d; }
+  .ing.blocked { opacity: .45; }
+  .ing.blocked::before { content: "🚫"; position: absolute; top: -8px; left: -4px; font-size: 13px; }
+  .tag.nut { background: #e3effc; color: #2c5f9e; }
+  .tag.plus { background: #f3e8ff; color: #6b3fa0; }
+
+  /* 오늘 이렇게 먹으면 → 부족한 영양소 */
+  .day-check { margin-top: 12px; background: #fffaf5; border: 2px dashed #f4c2a8; border-radius: 16px; padding: 12px; }
+  .day-check .dc-head { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; margin: 0 0 8px; }
+  .day-check .dc-head small { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--sub); }
+  .dc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dc-pill {
+    display: flex; align-items: center; justify-content: center; gap: 3px; border-radius: 999px;
+    padding: 6px 4px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .dc-pill.ok { background: #e2f3e4; color: #2f7d44; }
+  .dc-pill.lack { background: #fff; color: #c2552c; border: 2px dashed #f4a98a; padding: 4px 4px; }
+  .dc-say {
+    position: relative; margin: 12px 0 0 38px; background: #fff; border: 2px solid #f4a98a; border-radius: 14px;
+    padding: 8px 12px; font-size: 13px; font-weight: 700; line-height: 1.5;
+  }
+  .dc-say::before { content: "🦀"; position: absolute; left: -36px; top: 50%; transform: translateY(-50%); font-size: 24px; }
+  .dc-say b { color: var(--brand); }
+  .dc-say.all { border-color: #7fc28f; }
+  .dc-say.all b { color: #2f7d44; }
+  /* 찜한 메뉴 · 마이 페이지 */
+  .card { position: relative; }
+  .fav-btn {
+    position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0;
+    background: #fff5ef; color: var(--brand); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(120,70,30,.12); font-family: inherit;
+  }
+  .fav-btn.on { background: var(--brand-soft); }
+  .fav-btn:active { transform: scale(.9); }
+  .food-card { position: relative; }
+  .jeju-fav {   /* 사진 속 하트 위에 투명하게 겹쳐요: 사진은 그대로! */
+    position: absolute; top: 2px; right: 2px; width: 34px; height: 34px; border: 0; background: none; cursor: pointer;
+    font-size: 15px; display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .profile { display: flex; align-items: center; gap: 12px; }
+  .profile .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--brand-soft); display: flex; align-items: center; justify-content: center; font-size: 30px; flex: none; }
+  .profile .nick { font-size: 18px; font-weight: 800; }
+  .profile .since { font-size: 12px; color: var(--sub); }
+  .profile .edit { margin-left: auto; border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink); font-family: inherit; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stat { background: #fffaf5; border-radius: 14px; padding: 10px 4px; text-align: center; border: 0; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .stat b { display: block; font-size: 20px; color: var(--brand); }
+  .stat span { font-size: 12px; color: var(--sub); font-weight: 700; }
+  .set-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; padding: 4px 0; }
+  .switch { width: 48px; height: 28px; border-radius: 999px; border: 0; background: #e6d9cc; position: relative; cursor: pointer; transition: background .2s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .switch.on { background: var(--brand); }
+  .switch.on::after { left: 23px; }
+  .link-btn { border: 0; background: none; color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; font-family: inherit; padding: 4px 0; }
+  .my-tabs { display: flex; gap: 8px; }
+
+  /* 궁합 안 맞는 음식 */
+  .pair-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .pair {
+    background: #fff; border: 2px dashed #f0a39a; border-radius: 12px; padding: 8px 10px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .pair .pair-top { display: flex; align-items: center; gap: 6px; font-weight: 800; color: #b8382d; }
+  .pair .pair-top .kind { margin-left: auto; font-size: 11px; font-weight: 700; color: #fff; background: #d98a7f; border-radius: 6px; padding: 1px 6px; }
+  .pair .why { color: var(--sub); font-size: 12px; }
+  .pair .tip { font-weight: 700; color: var(--ink); }
+  .pair-alert { background: #ffeeea; border: 2px solid #f0a39a; border-radius: 16px; padding: 12px; }
+  .pair-alert .pair { border-style: solid; border-color: #f6c4bd; }
+  .pair-dict { display: grid; grid-template-columns: 1fr; gap: 6px; }
+
+  /* ───────── 음성 기능 (추가) ───────── */
+  .voice-dock {
+    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px;
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 16px; pointer-events: none; z-index: 7;
+  }
+  .voice-dock button { pointer-events: auto; border: 0; cursor: pointer; font-family: inherit; display: flex; align-items: center; justify-content: center; }
+  .voice-speaker {
+    width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--ink);
+    box-shadow: 0 3px 10px rgba(120,70,30,.15); font-size: 18px;
+  }
+  .voice-speaker.off { color: var(--sub); opacity: .75; }
+  .voice-mic {
+    width: 58px; height: 58px; border-radius: 50%; background: var(--brand); color: #fff;
+    box-shadow: 0 4px 12px rgba(242,106,61,.4); position: relative;
+  }
+  .voice-mic svg { width: 26px; height: 26px; }
+  .voice-mic.listening { background: #d93a2b; }
+  .voice-mic.listening::before {
+    content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 3px solid #d93a2b;
+    animation: voicePulse 1.1s ease-out infinite;
+  }
+  @keyframes voicePulse { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+  .voice-heard {
+    position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); max-width: 360px;
+    background: #fff; border: 2px solid var(--brand-soft); color: var(--ink); border-radius: 14px;
+    padding: 8px 14px; font-size: 14px; font-weight: 600; box-shadow: 0 3px 10px rgba(120,70,30,.12);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 7; text-align: center;
+  }
+  .voice-heard.show { opacity: 1; }
+  .bubble.speaking { border-color: var(--brand); }
 </style>
 </head>
 <body>
@@ -168,6 +290,7 @@
   <!-- 해먹기: 재료 → 메뉴 -->
   <section class="screen" id="s-cook">
     <div class="stage" id="stage-cook"></div>
+    <button class="nutri-bar" id="nutriBar-cook" onclick="showMy()"></button>
     <p class="section-title">냉장고에 뭐 있게?</p>
     <p class="hint">한 번 누르면 <b>있음</b>, 두 번 누르면 <b>유통기한 임박</b>, 세 번 누르면 해제돼요.</p>
     <div class="ings" id="ings"></div>
@@ -182,8 +305,68 @@
   <!-- 사먹기: 혼밥 / 배달 -->
   <section class="screen" id="s-out">
     <div class="stage" id="stage-out"></div>
+    <button class="nutri-bar" id="nutriBar-out" onclick="showMy()"></button>
     <div id="outList" style="display:flex;flex-direction:column;gap:12px"></div>
     <button class="btn-sub" onclick="showOut(true)">🔄 다른 거 추천해줘</button>
+  </section>
+
+  <!-- 내 몸 체크: 못 먹은 영양소 · 안 맞는 음식 -->
+  <section class="screen" id="s-my">
+    <div class="stage" id="stage-my"></div>
+    <div class="body-card">
+      <div class="profile">
+        <span class="avatar">🦀</span>
+        <div>
+          <div class="nick" id="myNick">깅이 친구</div>
+          <div class="since" id="mySince"></div>
+        </div>
+        <button class="edit" onclick="editNick()">✏️ 이름 바꾸기</button>
+      </div>
+      <div class="add-row" id="nickRow" style="display:none">
+        <input id="nickInput" maxlength="10" placeholder="깅이가 부를 이름" onkeydown="if(event.key==='Enter')saveNick()">
+        <button onclick="saveNick()">저장</button>
+      </div>
+      <div class="stats">
+        <button class="stat" onclick="showFav()"><b id="stFav">0</b><span>찜한 메뉴</span></button>
+        <button class="stat" onclick="pickMood(mood || 'soso')"><b id="stRec">0</b><span>추천 받은 횟수</span></button>
+        <button class="stat" onclick="document.getElementById('avoidChips').scrollIntoView({behavior:'smooth',block:'center'})"><b id="stNo">0</b><span>안 맞는 음식</span></button>
+      </div>
+    </div>
+    <div class="body-card">
+      <h4>⚙️ 설정</h4>
+      <div class="set-row">🔊 깅이 목소리<button class="switch" id="swVoice" onclick="voiceToggleSpeaker(); renderProfile()" aria-label="깅이 목소리"></button></div>
+      <button class="link-btn" onclick="resetMy()">기록 모두 지우기</button>
+    </div>
+    <div class="body-card">
+      <h4>🍽 오늘 먹은 것 <small style="color:var(--sub);font-weight:600">(고르면 못 먹은 영양소를 찾아줘요)</small></h4>
+      <div class="chips" id="eatChips"></div>
+    </div>
+    <div class="body-card">
+      <h4>🥗 오늘 못 먹은 영양소</h4>
+      <div class="chips" id="missChips"></div>
+    </div>
+    <div class="body-card">
+      <h4>🚫 나한테 안 맞는 음식</h4>
+      <div class="chips" id="avoidChips"></div>
+      <div class="add-row">
+        <input id="newAvoid" placeholder="직접 입력 (예: 토마토, 땅콩)" onkeydown="if(event.key==='Enter')addAvoid()">
+        <button onclick="addAvoid()">추가</button>
+      </div>
+      <div class="chips" id="customChips"></div>
+    </div>
+    <div class="body-card">
+      <h4>🙅 같이 먹으면 아쉬운 궁합 <small style="color:var(--sub);font-weight:600">(깅이가 추천할 때 알려줘요)</small></h4>
+      <div class="pair-dict" id="pairDict"></div>
+    </div>
+    <button class="btn-main" onclick="bodyDone()">이대로 추천받기!</button>
+  </section>
+
+  <!-- 찜한 메뉴 -->
+  <section class="screen" id="s-fav">
+    <div class="stage" id="stage-fav"></div>
+    <div id="favList" style="display:flex;flex-direction:column;gap:12px"></div>
+    <button class="btn-sub" onclick="pickMood(mood || 'soso')">🍴 새 메뉴 추천받기</button>
+    <p class="body-note">깅이 추천은 참고용이에요. 알레르기가 있다면 꼭 성분표를 확인하고,<br>건강 문제는 전문가와 상담해 주세요.</p>
   </section>
 </div>
 
@@ -192,9 +375,9 @@
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11h2.5v9h5.5v-6h3v6H19v-9h2.5z"/></svg>홈</button>
   <button id="tab-rec" onclick="pickMood(mood || 'soso')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 2 2M10 3v7a2 2 0 0 1-2 2v9M8 3v6M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg>추천</button>
-  <button onclick="soon('favorites','찜한 메뉴는 다음 단계에서 만들게!')">
+  <button id="tab-fav" onclick="showFav()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>찜한 메뉴</button>
-  <button onclick="soon('my','마이 페이지는 다음 단계에서 만들게!')">
+  <button id="tab-my" onclick="showMy()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>마이</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -308,6 +491,101 @@ const JEJU = [
   { img:'jNoodle', name:'제주 고기국수', loc:'제주 로컬맛' },
 ];
 
+// ───────── 영양소 · 안 맞는 음식 (데모용 데이터) ─────────
+const NUTRIENTS = [
+  { k:'단백질',   emo:'💪', tip:'계란·두부·참치' },
+  { k:'식이섬유', emo:'🥬', label:'채소·식이섬유', tip:'배추·버섯·애호박' },
+  { k:'비타민C',  emo:'🍅', tip:'토마토·배추·감자' },
+  { k:'칼슘',     emo:'🦴', tip:'두부·치즈·배추' },
+  { k:'철분',     emo:'🩸', tip:'계란·두부·참치' },
+  { k:'탄수화물', emo:'🍚', tip:'밥·감자·면' },
+];
+// 단어 앞에 다른 글자가 붙어 있으면(땅콩→콩) 다른 음식으로 봐요
+const wordHit = (t, w) => new RegExp('(^|[^가-힣])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(t);
+const nutLabel = k => (NUTRIENTS.find(n => n.k === k) || {}).label || k;
+// 재료마다 들어 있는 영양소
+const ING_NUT = {
+  밥:['탄수화물'], 계란:['단백질','철분'], 김치:['식이섬유','비타민C'], 두부:['단백질','칼슘','철분'],
+  대파:['식이섬유','비타민C'], 양파:['식이섬유'], 감자:['탄수화물','비타민C'], 당근:['식이섬유'],
+  버섯:['식이섬유'], 토마토:['비타민C','식이섬유'], 배추:['식이섬유','비타민C','칼슘'], 베이컨:['단백질'],
+  참치캔:['단백질','철분'], 스팸:['단백질'], 라면:['탄수화물'], 치즈:['칼슘','단백질'],
+  애호박:['식이섬유','비타민C'], 마요네즈:[], 어묵:['단백질'],
+};
+// 안 맞는 음식 종류 → 걸리는 재료
+const AVOIDS = [
+  { k:'유제품',     emo:'🥛', ing:['치즈'],                     words:['유제품','우유','유당','치즈'] },
+  { k:'계란',       emo:'🥚', ing:['계란','마요네즈'],           words:['계란','달걀'] },
+  { k:'밀가루',     emo:'🌾', ing:['라면','어묵'],               words:['밀가루','글루텐'] },
+  { k:'해산물',     emo:'🐟', ing:['참치캔','어묵'],             words:['해산물','생선','해물','갑각'] },
+  { k:'돼지고기',   emo:'🐷', ing:['베이컨','스팸'],             words:['돼지'] },
+  { k:'콩',         emo:'🫘', ing:['두부'],                     words:['대두','콩'] },
+  { k:'매운 음식',  emo:'🌶️', ing:['김치'],                     words:['매운','맵'] },
+  { k:'짠 음식',    emo:'🧂', ing:['라면','스팸','김치'],        words:['짠','나트륨','염분'] },
+  { k:'기름진 음식',emo:'🍟', ing:['베이컨','스팸','마요네즈'],  words:['기름','튀김','느끼'] },
+  { k:'가공식품',   emo:'🥫', ing:['스팸','베이컨','라면','어묵'], words:['가공','인스턴트'] },
+];
+// 사먹기 메뉴의 영양소와 걸리는 종류
+const OUT_INFO = {
+  '고등어구이 정식':  { nut:['단백질','철분','탄수화물'],   no:['해산물','짠 음식'] },
+  '치킨':             { nut:['단백질'],                      no:['기름진 음식','밀가루'] },
+  '김밥 한 줄 + 라면':{ nut:['탄수화물','식이섬유'],         no:['밀가루','가공식품','짠 음식','계란'] },
+  '샐러드·포케':      { nut:['식이섬유','비타민C','단백질'],  no:['해산물'] },
+  '고기국수':         { nut:['단백질','탄수화물'],           no:['돼지고기','밀가루','짠 음식'] },
+  '덮밥':             { nut:['탄수화물','단백질'],           no:[] },
+  '김밥':             { nut:['탄수화물','식이섬유','단백질'], no:['계란','가공식품'] },
+  '김치찌개':         { nut:['식이섬유','비타민C','단백질'],  no:['매운 음식','짠 음식','돼지고기'] },
+  '국수·칼국수':      { nut:['탄수화물'],                    no:['밀가루'] },
+  '계란덮밥':         { nut:['단백질','탄수화물','철분'],    no:['계란'] },
+};
+// 같이 먹으면 아쉬운 음식 궁합 (a와 b를 함께 먹을 때)
+//  side: b가 메뉴에 없어도 '같이 먹지 마' 로 알려줄 곁들이·음료
+const BAD_PAIRS = [
+  { a:['토마토'], b:['설탕'], why:'설탕을 분해할 때 비타민B1이 쓰여서 토마토의 영양 효과가 줄어요.', tip:'설탕 대신 소금 한 꼬집!' },
+  { a:['당근'], b:['오이','무'], why:'당근의 효소가 오이·무의 비타민C를 줄여요.', tip:'같이 먹을 땐 식초를 살짝 넣어요.' },
+  { a:['미역'], b:['대파','파'], why:'파의 인·유황 성분이 미역의 칼슘 흡수를 방해해요.', tip:'미역국엔 파 대신 마늘!' },
+  { a:['시금치'], b:['두부'], why:'시금치의 수산이 두부의 칼슘과 만나 흡수가 줄어요.', tip:'시금치를 데쳐서 물을 버리면 괜찮아요.' },
+  { a:['스팸','베이컨','햄','소시지'], b:['요구르트','요거트','유산균음료'], side:true, why:'가공육의 아질산나트륨과 유산균음료의 젖산이 만나면 좋지 않은 성분이 생길 수 있어요.', tip:'후식은 과일로 바꿔보자!' },
+  { a:['치킨'], b:['맥주'], side:true, why:'둘 다 퓨린이 많아서 요산이 쌓이기 쉬워요. (통풍 주의)', tip:'음료는 보리차나 탄산수로!' },
+  { a:['고등어','참치','고기'], b:['커피','녹차'], side:true, why:'탄닌 성분이 생선·고기의 철분 흡수를 방해해요.', tip:'커피는 식사 1시간 뒤에!' },
+  { a:['게','꽃게'], b:['감'], why:'옛날부터 게와 감은 같이 먹으면 배탈 난다고 했어요.', tip:'깅이랑 감은 따로따로! 🦀' },
+];
+// 메뉴 글자 속에서 짝을 찾아요 ('고기국수'의 고기, '참치캔'의 참치)
+function pairCheck(text, extra = []) {
+  const all = [text, ...extra].join(' ');
+  // 단어 앞에 다른 글자가 붙으면 다른 말이에요 (양파≠파, 마무리≠무, 노릇하게≠게), 감자≠감
+  const NOT_AFTER = { 감: '자', 무: '리', 게: '살' };
+  const hasAny = list => list.find(w => {
+    const re = new RegExp('(^|[^가-힣])' + w + (NOT_AFTER[w] ? `(?!${NOT_AFTER[w]})` : ''));
+    return re.test(all);
+  });
+  const out = [];
+  BAD_PAIRS.forEach(r => {
+    const a = hasAny(r.a), b = hasAny(r.b);
+    if (a && b) out.push({ ...r, ha: a, hb: b, kind: '메뉴 속 궁합' });
+    else if (a && r.side) out.push({ ...r, ha: a, hb: r.b[0], kind: '같이 먹지 마' });
+  });
+  return out;
+}
+function pairHTML(list) {
+  return list.map(p => `<div class="pair">
+      <div class="pair-top">⚠️ ${esc(p.ha)} + ${esc(p.hb)}<span class="kind">${p.kind}</span></div>
+      <div class="why">${p.why}</div>
+      <div class="tip">👉 ${p.tip}</div>
+    </div>`).join('');
+}
+
+// '오늘 먹은 것' → 채운 영양소
+const EATEN = [
+  { k:'밥·빵·면',    emo:'🍚', n:['탄수화물'] },
+  { k:'고기',        emo:'🍖', n:['단백질','철분'] },
+  { k:'생선·해산물', emo:'🐟', n:['단백질','철분','칼슘'] },
+  { k:'계란',        emo:'🥚', n:['단백질','철분'] },
+  { k:'두부·콩',     emo:'🫘', n:['단백질','칼슘','철분'] },
+  { k:'채소·김치',   emo:'🥬', n:['식이섬유','비타민C'] },
+  { k:'과일',        emo:'🍎', n:['비타민C','식이섬유'] },
+  { k:'우유·치즈',   emo:'🥛', n:['칼슘','단백질'] },
+];
+
 // ───────── 이벤트 기록 (firebase.js가 로드되면 Analytics로 전송) ─────────
 window.__trackQueue = window.__trackQueue || [];
 let startedAt = Date.now();                 // 성공 기준: 기분 선택~메뉴 결정 30초
@@ -322,6 +600,15 @@ let mood = null;
 const ingState = {};          // 재료명 → 0 없음 / 1 있음 / 2 임박
 const ingList = [...BASE_INGS];
 let outSeed = 0;
+// 내 몸 상태: 먹은 것·못 먹은 영양소는 오늘만, 안 맞는 음식은 계속 기억해요
+const today = () => new Date().toISOString().slice(0, 10);
+const body = (() => {
+  let b = {};
+  try { b = JSON.parse(localStorage.getItem('mmgBody') || '{}'); } catch (e) {}
+  if (b.date !== today()) { b.eaten = []; b.missing = []; }
+  return { date: today(), eaten: b.eaten || [], missing: b.missing || [], avoid: b.avoid || [], custom: b.custom || [] };
+})();
+function saveBody() { body.date = today(); localStorage.setItem('mmgBody', JSON.stringify(body)); }
 const $ = id => document.getElementById(id);
 
 function say(text) {
@@ -337,7 +624,9 @@ function face(stageId, key) {
 function go(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   $('tab-home').classList.toggle('on', id === 's-home');
-  $('tab-rec').classList.toggle('on', id !== 's-home');
+  $('tab-rec').classList.toggle('on', id !== 's-home' && id !== 's-my' && id !== 's-fav');
+  $('tab-my').classList.toggle('on', id === 's-my');
+  $('tab-fav').classList.toggle('on', id === 's-fav');
   window.scrollTo(0, 0);
 }
 let toastTimer;
@@ -345,6 +634,245 @@ function soon(feature, msg) { track('coming_soon', { feature }); toast(msg); }
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// ───────── 내 몸 체크 공통 ─────────
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+// 피해야 하는 재료 목록 (종류 + 직접 입력)
+function blockedIngs() {
+  const set = new Set();
+  body.avoid.forEach(k => (AVOIDS.find(a => a.k === k) || { ing: [] }).ing.forEach(i => set.add(i)));
+  body.custom.forEach(c => ingList.forEach(i => { if (i.includes(c) || c.includes(i)) set.add(i); }));
+  return set;
+}
+const recipeNut = r => [...new Set(r.need.flatMap(n => ING_NUT[n] || []))];
+function recipeBlocked(r) {
+  const bl = blockedIngs();
+  const hit = r.need.filter(n => bl.has(n));
+  body.custom.forEach(c => { if (r.name.includes(c) && !hit.includes(c)) hit.push(c); });
+  return hit;
+}
+function outBlocked(p) {
+  const info = OUT_INFO[p.name] || { no: [] };
+  const hit = info.no.filter(k => body.avoid.includes(k));
+  body.custom.forEach(c => { if (p.name.includes(c)) hit.push(c); });
+  return hit;
+}
+// ── 오늘 이렇게 먹으면? : 오늘 먹은 것 + 이 메뉴 → 아직 부족한 영양소 ──
+function todayBase() {
+  if (body.eaten.length) return { got: body.eaten.flatMap(e => (EATEN.find(x => x.k === e) || { n: [] }).n), from: 'eaten' };
+  if (body.missing.length) return { got: NUTRIENTS.map(n => n.k).filter(k => !body.missing.includes(k)), from: 'missing' };
+  return { got: [], from: 'none' };
+}
+// 곁들이기 팁에서 안 맞는 음식은 빼요
+function safeTip(k) {
+  const bl = blockedIngs();
+  const items = ((NUTRIENTS.find(n => n.k === k) || {}).tip || '').split('·')
+    .filter(x => ![...bl].some(b => b.includes(x) || x.includes(b)) && !body.custom.some(c => x.includes(c) || c.includes(x)));
+  return items.slice(0, 2).join('·');
+}
+// 마지막 글자 받침에 맞춰 '이/가'를 붙여요 (비타민C → 가)
+function iga(word) {
+  const c = word.charCodeAt(word.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 ? '이' : '가';
+  return /[lmnr]$/i.test(word) ? '이' : '가';
+}
+function dayLack(menuNut) {
+  const got = new Set([...todayBase().got, ...menuNut]);
+  return NUTRIENTS.map(n => n.k).filter(k => !got.has(k));
+}
+function dayCheck(menuNut, menuText = '') {
+  const base = todayBase();
+  const got = new Set([...base.got, ...menuNut]);
+  const lack = NUTRIENTS.filter(n => !got.has(n.k));
+  const head = base.from === 'none' ? '이 메뉴만 먹으면?' : '오늘 이렇게 먹으면?';
+  const sub = base.from === 'eaten' ? '오늘 먹은 것 + 이 메뉴' : base.from === 'missing' ? '못 먹은 영양소 기준' : '이 메뉴 기준';
+  const pills = NUTRIENTS.map(n => got.has(n.k)
+    ? `<span class="dc-pill ok">✓ ${nutLabel(n.k).replace('채소·', '')}</span>`
+    : `<span class="dc-pill lack">${n.emo} ${nutLabel(n.k).replace('채소·', '')}</span>`).join('');
+  let msg;
+  if (!lack.length) msg = `<div class="dc-say all"><b>영양 만점!</b> 오늘 골고루 다 챙겼어 🎉</div>`;
+  else {
+    const tips = lack.map(n => [nutLabel(n.k), safeTip(n.k)]).filter(([, t]) => t).slice(0, 2)
+      .map(([l, t]) => `${l}엔 <b>${t}</b>`).join(', ');
+    msg = `<div class="dc-say"><b>${lack.map(n => nutLabel(n.k)).join(', ')}</b>${iga(nutLabel(lack[lack.length - 1].k))} 부족해!${tips ? ` <br>${tips} 곁들여봐!` : ''}</div>`;
+  }
+  const pairs = pairCheck(menuText);
+  const pairBox = pairs.length ? `<p class="dc-head" style="margin:12px 0 0">🙅 궁합 체크</p><div class="pair-list">${pairHTML(pairs)}</div>` : '';
+  return `<div class="day-check"><p class="dc-head">🍽 ${head}<small>${sub}</small></p><div class="dc-grid">${pills}</div>${msg}${pairBox}</div>`;
+}
+
+function renderBars() {
+  const parts = [];
+  if (body.missing.length) parts.push(`<span class="miss-n">🥗 못 먹은: ${body.missing.map(nutLabel).join(', ')}</span>`);
+  const no = [...body.avoid, ...body.custom];
+  if (no.length) parts.push(`<span class="no-n">🚫 빼기: ${no.map(esc).join(', ')}</span>`);
+  const html = (parts.length ? `<span>${parts.join('<br>')}</span>` : '<span>🥗 못 먹은 영양소·안 맞는 음식을 알려주면<br>더 잘 골라줄게!</span>') + '<span class="arrow">›</span>';
+  ['nutriBar-cook', 'nutriBar-out'].forEach(id => { $(id).innerHTML = html; });
+}
+
+let myFrom = null;
+function showMy() {
+  myFrom = ['s-cook', 's-out', 's-energy'].includes((document.querySelector('.screen.active') || {}).id)
+    ? document.querySelector('.screen.active').id : null;
+  track('body_open', { from: myFrom || 'home' });
+  say(`${me.nick ? me.nick + ', ' : ''}오늘 못 챙긴 영양소랑\n안 맞는 음식 알려줘!`);
+  face('stage-my', 'hmm');
+  renderMy();
+  go('s-my');
+}
+function renderMy() {
+  renderProfile();
+  $('pairDict').innerHTML = pairHTML(BAD_PAIRS.map(r => ({ ...r, ha: r.a.slice(0, 2).join('·'), hb: r.b.slice(0, 2).join('·'), kind: r.side ? '곁들이 주의' : '함께 요리 주의' })));
+  $('eatChips').innerHTML = EATEN.map((e, i) =>
+    `<button class="chip eat${body.eaten.includes(e.k) ? ' on' : ''}" onclick="toggleEaten(${i})">${e.emo} ${e.k}</button>`).join('');
+  $('missChips').innerHTML = NUTRIENTS.map((n, i) =>
+    `<button class="chip${body.missing.includes(n.k) ? ' on' : ''}" onclick="toggleMissing(${i})">${n.emo} ${nutLabel(n.k)}</button>`).join('');
+  $('avoidChips').innerHTML = AVOIDS.map((a, i) =>
+    `<button class="chip no${body.avoid.includes(a.k) ? ' on' : ''}" onclick="toggleAvoid(${i})">${a.emo} ${a.k}</button>`).join('');
+  $('customChips').innerHTML = body.custom.map((c, i) =>
+    `<button class="chip no on" onclick="removeAvoid(${i})" aria-label="${esc(c)} 빼기 해제">🚫 ${esc(c)}<span class="x">✕</span></button>`).join('');
+}
+function bodyChanged() {
+  saveBody(); renderBars();
+  if ($('s-my').classList.contains('active')) renderMy();
+}
+function toggleEaten(i) {
+  const k = EATEN[i].k;
+  body.eaten = body.eaten.includes(k) ? body.eaten.filter(x => x !== k) : [...body.eaten, k];
+  // 먹은 것으로 채운 영양소를 빼고 나머지를 '못 먹은 영양소'로 골라줘요
+  const got = new Set(body.eaten.flatMap(e => (EATEN.find(x => x.k === e) || { n: [] }).n));
+  body.missing = body.eaten.length ? NUTRIENTS.map(n => n.k).filter(n => !got.has(n)) : [];
+  track('body_eaten', { count: body.eaten.length, missing: body.missing.join(',') });
+  say(body.missing.length ? `${body.missing.map(nutLabel).join(', ')}\n못 챙겼구나! 채워줄게!` : body.eaten.length ? '오늘 골고루 잘 먹었네!\n대단해!' : '오늘 뭐 먹었게?');
+  bodyChanged();
+}
+function toggleMissing(i) {
+  const k = NUTRIENTS[i].k;
+  body.missing = body.missing.includes(k) ? body.missing.filter(x => x !== k) : [...body.missing, k];
+  track('nutrient_set', { missing: body.missing.join(',') });
+  bodyChanged();
+}
+function toggleAvoid(i) {
+  const k = AVOIDS[i].k;
+  body.avoid = body.avoid.includes(k) ? body.avoid.filter(x => x !== k) : [...body.avoid, k];
+  track('avoid_set', { avoid: body.avoid.join(',') });
+  bodyChanged();
+}
+function addAvoid(v) {
+  v = (v != null ? v : $('newAvoid').value).trim().slice(0, 20);
+  if (!v) return;
+  const known = AVOIDS.find(a => a.k === v || a.words.some(w => wordHit(v, w)));
+  if (known) { if (!body.avoid.includes(known.k)) body.avoid.push(known.k); }
+  else if (!body.custom.includes(v)) body.custom.push(v);
+  $('newAvoid').value = '';
+  track('avoid_set', { avoid: body.avoid.join(','), custom: body.custom.length });
+  bodyChanged();
+}
+function removeAvoid(i) { body.custom.splice(i, 1); bodyChanged(); }
+function bodyDone() {
+  track('body_done', { missing: body.missing.length, avoid: body.avoid.length + body.custom.length });
+  if (myFrom === 's-cook') { showCook(); if (Object.keys(ingState).some(k => ingState[k] > 0)) recommend(); }
+  else if (myFrom === 's-out') showOut(false, true);
+  else pickMood(mood || 'soso');
+}
+
+// ───────── 찜한 메뉴 ─────────
+const loadJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+const favs = loadJSON('mmgFav', []);          // { type: cook|out|jeju, name, img, meta, at }
+const me = loadJSON('mmgMe', { nick: '', since: today(), recs: 0 });
+function saveFav() { localStorage.setItem('mmgFav', JSON.stringify(favs)); }
+function saveMe() { localStorage.setItem('mmgMe', JSON.stringify(me)); }
+const isFav = name => favs.some(f => f.name === name);
+function findMenu(name) {
+  const r = RECIPES.find(x => x.name === name);
+  if (r) return { type: 'cook', name, img: r.img || '', meta: `⏱ ${r.time} · ${r.need.join(', ')}` };
+  const o = [...OUT.good, ...OUT.soso, ...OUT.bad].find(x => x.name === name);
+  if (o) return { type: 'out', name, img: o.img, meta: o.why };
+  const j = JEJU.find(x => x.name === name);
+  if (j) return { type: 'jeju', name, img: j.img, meta: '📍 ' + j.loc };
+  return null;
+}
+function toggleFav(name, ev) {
+  if (ev) ev.stopPropagation();
+  const i = favs.findIndex(f => f.name === name);
+  if (i >= 0) { favs.splice(i, 1); toast('찜 해제했어 💔'); }
+  else { const m = findMenu(name); if (!m) return; favs.unshift({ ...m, at: Date.now() }); toast(`${name} 찜했어! ❤️`); }
+  saveFav();
+  track('favorite', { menu: name, on: i < 0 });
+  // 화면 속 모든 하트를 새로 그려요
+  document.querySelectorAll('[data-fav]').forEach(b => {
+    const on = isFav(b.dataset.fav);
+    b.classList.toggle('on', on);
+    b.textContent = on ? '❤️' : (b.classList.contains('jeju-fav') ? '' : '♡');
+    b.setAttribute('aria-label', on ? '찜 해제' : '찜하기');
+  });
+  if ($('s-fav').classList.contains('active')) renderFav();
+  if ($('s-my').classList.contains('active')) renderProfile();
+}
+const favBtn = name => `<button class="fav-btn${isFav(name) ? ' on' : ''}" data-fav="${esc(name)}" onclick="toggleFav(this.dataset.fav, event)" aria-label="${isFav(name) ? '찜 해제' : '찜하기'}">${isFav(name) ? '❤️' : '♡'}</button>`;
+
+function showFav() {
+  track('favorites_open', { count: favs.length });
+  say(favs.length ? `찜한 메뉴가 ${favs.length}개 있어!\n오늘은 뭐 먹을래?` : '아직 찜한 메뉴가 없어!\n추천 카드의 ♡를 눌러봐!');
+  face('stage-fav', favs.length ? 'love' : 'hmm');
+  renderFav();
+  go('s-fav');
+}
+function renderFav() {
+  if (!favs.length) {
+    $('favList').innerHTML = `<div class="empty">❤️ 마음에 드는 메뉴를 찜해두면<br>여기서 바로 다시 볼 수 있어요!</div>`;
+    return;
+  }
+  $('favList').innerHTML = favs.map(f => {
+    const r = f.type === 'cook' ? RECIPES.find(x => x.name === f.name) : null;
+    const links = f.type === 'cook'
+      ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--brand)">📖 레시피 보기</summary><ol>${r ? r.steps.map(s => `<li>${s}</li>`).join('') : ''}</ol></details>`
+      : `<div class="links">
+          <a href="https://map.naver.com/p/search/${encodeURIComponent('혼밥 ' + f.name)}" target="_blank" onclick="outClick('naver','${esc(f.name)}')">📍 근처 혼밥집</a>
+          <a href="https://map.kakao.com/?q=${encodeURIComponent(f.name)}" target="_blank" onclick="outClick('kakao','${esc(f.name)}')">🗺 카카오맵</a>
+          <a href="https://www.baemin.com/" target="_blank" onclick="outClick('baemin','${esc(f.name)}')">🛵 배달앱</a>
+        </div>`;
+    return `<div class="card">
+      ${favBtn(f.name)}
+      <div class="card-top">
+        ${f.img && S[f.img] ? spr(f.img, { w: 78, blend: f.type !== 'jeju' }) : '<span style="font-size:40px">🍽</span>'}
+        <div style="padding-right:40px"><h3>${esc(f.name)}</h3><div class="meta">${f.meta}</div></div>
+      </div>
+      <div class="tags"><span class="tag ok">${f.type === 'cook' ? '🍳 해먹기' : f.type === 'out' ? '🛵 사먹기' : '⛰️ 제주 추천'}</span></div>
+      ${links}
+    </div>`;
+  }).join('');
+}
+
+// ───────── 마이 페이지: 프로필 · 기록 · 설정 ─────────
+function renderProfile() {
+  $('myNick').textContent = (me.nick || '깅이 친구') + ' 님';
+  const days = Math.max(1, Math.round((new Date(today()) - new Date(me.since)) / 86400000) + 1);
+  $('mySince').textContent = `깅이랑 함께한 지 ${days}일째 🦀`;
+  $('stFav').textContent = favs.length;
+  $('stRec').textContent = me.recs || 0;
+  $('stNo').textContent = body.avoid.length + body.custom.length;
+  $('swVoice').classList.toggle('on', localStorage.getItem('voiceSpeaker') !== 'off');
+}
+function editNick() {
+  const row = $('nickRow');
+  row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+  $('nickInput').value = me.nick || '';
+  if (row.style.display === 'flex') $('nickInput').focus();
+}
+function saveNick() {
+  me.nick = $('nickInput').value.trim().slice(0, 10);
+  saveMe(); $('nickRow').style.display = 'none'; renderProfile();
+  say(me.nick ? `${me.nick}! 예쁜 이름이다!\n앞으로 그렇게 부를게!` : '깅이 친구라고 부를게!');
+}
+function countRec() { me.recs = (me.recs || 0) + 1; saveMe(); }
+function resetMy() {
+  if (!confirm('찜한 메뉴, 이름, 영양·안 맞는 음식 기록을 모두 지울까요?')) return;
+  favs.length = 0; saveFav();
+  Object.assign(me, { nick: '', since: today(), recs: 0 }); saveMe();
+  Object.assign(body, { eaten: [], missing: [], avoid: [], custom: [] }); saveBody();
+  renderProfile(); renderMy(); renderBars(); toast('기록을 모두 지웠어!');
 }
 
 // ───────── 홈 ─────────
@@ -355,7 +883,7 @@ function renderHome() {
   $('moods').innerHTML = ['good','soso','bad'].map(m =>
     `<button class="sprite-btn" onclick="pickMood('${m}')" aria-label="${{good:'좋음',soso:'보통',bad:'별로'}[m]}">${spr(m, { w: bw })}</button>`).join('');
   $('jeju').innerHTML = JEJU.map(j =>
-    `<div class="food-card">${spr(j.img, { w: 116, blend: false })}<b>${j.name}</b><span class="loc">📍 ${j.loc}</span></div>`).join('');
+    `<div class="food-card">${spr(j.img, { w: 116, blend: false })}<button class="jeju-fav${isFav(j.name) ? ' on' : ''}" data-fav="${j.name}" onclick="toggleFav(this.dataset.fav, event)" aria-label="${isFav(j.name) ? '찜 해제' : '찜하기'}">${isFav(j.name) ? '❤️' : ''}</button><b>${j.name}</b><span class="loc">📍 ${j.loc}</span></div>`).join('');
 }
 function goHome() { mood = null; startedAt = Date.now(); say('오늘 기분 어땠게? 🦀'); go('s-home'); }
 
@@ -381,13 +909,15 @@ function showCook() {
   face('stage-cook', 'hmm');
   $('results').innerHTML = '';
   renderIngs();
+  renderBars();
   go('s-cook');
 }
 function renderIngs() {
+  const bl = blockedIngs();
   $('ings').innerHTML = ingList.map(n => {
     const s = ingState[n] || 0;
     const icon = S[n] ? spr(n, { h: 40 }) : `<span class="emo">${EMOJI[n] || '🥄'}</span>`;
-    return `<button class="ing ${s === 1 ? 'have' : s === 2 ? 'urgent' : ''}" onclick="toggleIng('${n}')">${icon}${n}</button>`;
+    return `<button class="ing ${s === 1 ? 'have' : s === 2 ? 'urgent' : ''}${bl.has(n) ? ' blocked' : ''}" onclick="toggleIng('${n}')">${icon}${n}</button>`;
   }).join('');
 }
 function toggleIng(n) { ingState[n] = ((ingState[n] || 0) + 1) % 3; renderIngs(); }
@@ -406,28 +936,39 @@ function recommend() {
     const got = r.need.filter(n => have.includes(n));
     const miss = r.need.filter(n => !have.includes(n));
     const hot = got.filter(n => urgent.includes(n));
-    return { ...r, got, miss, hot, score: got.length * 10 - miss.length * 12 + hot.length * 8 };
-  }).filter(r => r.got.length > 0 && r.miss.length <= 1)
+    const fill = recipeNut(r).filter(n => body.missing.includes(n));   // 못 먹은 영양소를 채워주는지
+    const blocked = recipeBlocked(r);                                   // 안 맞는 음식이 들어가는지
+    return { ...r, got, miss, hot, fill, blocked, score: got.length * 10 - miss.length * 12 + hot.length * 8 + fill.length * 9 };
+  }).filter(r => r.got.length > 0 && r.miss.length <= 1 && !r.blocked.length)
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 
   if (!scored.length) {
-    $('results').innerHTML = `<div class="empty">이 재료로는 아직 모르겠어… 🦀<br>재료를 더 골라주거나 사먹는 건 어때?</div>`;
+    const anyBlocked = (body.avoid.length || body.custom.length);
+    $('results').innerHTML = `<div class="empty">이 재료로는 아직 모르겠어… 🦀<br>${anyBlocked ? '안 맞는 음식을 빼고 나니 고를 게 없어.<br>' : ''}재료를 더 골라주거나 사먹는 건 어때?</div>`;
     track('recommend_empty', { ingredients: have.length });
     say('음… 이 재료론 어려워.\n오늘은 사먹을래?');
     face('stage-cook', 'tired');
     return;
   }
   const top = scored[0];
+  countRec();
   track('recommend_menu', { mood: mood || 'none', top_menu: top.name, ingredients: have.length, urgent: urgent.length, seconds: elapsed() });
   face('stage-cook', 'proud');
-  say(top.hot.length ? `${top.hot.join(', ')} 곧 상해!\n오늘은 ${top.name} 어때?` : `맛있는 거 골라줄게!\n오늘은 ${top.name} 어때?`);
+  say(top.hot.length ? `${top.hot.join(', ')} 곧 상해!\n오늘은 ${top.name} 어때?`
+    : top.fill.length ? `${top.fill.map(nutLabel).join(', ')} 채워줄게!\n오늘은 ${top.name} 어때?`
+    : `맛있는 거 골라줄게!\n오늘은 ${top.name} 어때?`);
 
-  $('results').innerHTML = scored.map(r => `
+  // 고른 재료끼리 궁합이 안 맞으면 맨 위에 알려줘요
+  const ingPairs = pairCheck('', have).filter(p => !p.side || p.kind === '메뉴 속 궁합');
+  const alertHTML = ingPairs.length
+    ? `<div class="pair-alert"><p class="dc-head" style="margin:0 0 8px">🦀 고른 재료 중에 궁합이 안 맞는 게 있어!</p><div class="pair-list" style="margin:0">${pairHTML(ingPairs)}</div></div>` : '';
+  $('results').innerHTML = alertHTML + scored.map(r => `
     <div class="card">
+      ${favBtn(r.name)}
       <div class="card-top">
         ${r.img ? spr(r.img, { w: 78 }) : ''}
-        <div>
+        <div style="padding-right:40px">
           <h3>${r.name}</h3>
           <div class="meta">⏱ ${r.time} · ${r.need.join(', ')}</div>
         </div>
@@ -435,32 +976,61 @@ function recommend() {
       <div class="tags">
         ${r.hot.length ? `<span class="tag hot">⏰ 임박 재료 해결: ${r.hot.join(', ')}</span>` : ''}
         ${r.miss.length ? `<span class="tag miss">부족: ${r.miss.join(', ')}</span>` : `<span class="tag ok">지금 바로 가능!</span>`}
+        ${r.fill.length ? `<span class="tag nut">💪 채워줘요: ${r.fill.map(nutLabel).join(', ')}</span>` : ''}
       </div>
       <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
       ${r.miss.length ? `<div class="links">${r.miss.map(m =>
         `<a href="https://www.coupang.com/np/search?q=${encodeURIComponent(m)}" target="_blank" onclick="track('buy_ingredient',{ingredient:'${m}'})">🛒 ${m} 사러 가기</a>`).join('')}</div>` : ''}
+      ${dayCheck(recipeNut(r), [r.name, ...r.need, ...r.steps].join(' '))}
     </div>`).join('');
 }
 
 // ───────── 사먹기 ─────────
-function showOut(again) {
+function outPicks() {
+  const base = OUT[mood || 'soso'];
+  // 아무것도 안 골랐으면 원래대로
+  if (!body.missing.length && !body.avoid.length && !body.custom.length)
+    return [0, 1].map(i => base[(outSeed * 2 + i) % base.length]);
+  // 안 맞는 건 빼고, 모자라면 다른 기분의 메뉴에서 채운 뒤, 못 먹은 영양소를 많이 채우는 순으로
+  const seen = new Set();
+  const pool = [...base, ...OUT.good, ...OUT.soso, ...OUT.bad]
+    .filter(p => !seen.has(p.name) && seen.add(p.name))
+    .map((p, idx) => ({ ...p, idx, fill: (OUT_INFO[p.name] || { nut: [] }).nut.filter(n => body.missing.includes(n)) }))
+    .filter(p => !outBlocked(p).length)
+    .sort((a, b) => (b.fill.length - a.fill.length) || ((a.idx < base.length ? 0 : 1) - (b.idx < base.length ? 0 : 1)) || a.idx - b.idx);
+  if (pool.length <= 2) return pool;
+  return [0, 1].map(i => pool[(outSeed * 2 + i) % pool.length]);
+}
+function showOut(again, quiet) {
   if (again) outSeed++;
-  const list = OUT[mood || 'soso'];
-  const picks = [0, 1].map(i => list[(outSeed * 2 + i) % list.length]);
-  track(again ? 'out_reroll' : 'choose_path', again ? { mood: mood || 'none' } : { path: 'out', mood: mood || 'none' });
-  say(mood === 'bad' ? '지금 바로 찾아볼게!\n누워만 있어 🦀' : '지금 바로 찾아볼게!');
+  const picks = outPicks();
+  if (!quiet) track(again ? 'out_reroll' : 'choose_path', again ? { mood: mood || 'none' } : { path: 'out', mood: mood || 'none' });
+  renderBars();
+  if (!picks.length) {
+    say('안 맞는 음식을 빼니까\n고를 게 없어… 🥺');
+    face('stage-out', 'tired');
+    $('outList').innerHTML = `<div class="empty">조건에 맞는 메뉴가 없어요.<br>‘안 맞는 음식’을 조금 줄여볼래?</div>`;
+    go('s-out');
+    return;
+  }
+  countRec();
+  const fills = [...new Set(picks.flatMap(p => p.fill || []))];
+  say(fills.length ? `${fills.map(nutLabel).join(', ')} 채울 수 있는 걸로\n찾아볼게!` : mood === 'bad' ? '지금 바로 찾아볼게!\n누워만 있어 🦀' : '지금 바로 찾아볼게!');
   face('stage-out', mood === 'bad' ? 'love' : 'wink');
   $('outList').innerHTML = picks.map(p => `
     <div class="card">
+      ${favBtn(p.name)}
       <div class="card-top">
         ${spr(p.img, { w: 92 })}
-        <div><h3>${p.name}</h3><div class="meta">${p.why}</div></div>
+        <div style="padding-right:40px"><h3>${p.name}</h3><div class="meta">${p.why}</div></div>
       </div>
+      ${p.fill && p.fill.length ? `<div class="tags"><span class="tag nut">💪 채워줘요: ${p.fill.map(nutLabel).join(', ')}</span></div>` : ''}
       <div class="links">
         <a href="https://map.naver.com/p/search/${encodeURIComponent('혼밥 ' + p.name)}" target="_blank" onclick="outClick('naver','${p.name}')">📍 근처 혼밥집</a>
         <a href="https://map.kakao.com/?q=${encodeURIComponent(p.name)}" target="_blank" onclick="outClick('kakao','${p.name}')">🗺 카카오맵</a>
         <a href="https://www.baemin.com/" target="_blank" onclick="outClick('baemin','${p.name}')">🛵 배달앱</a>
       </div>
+      ${dayCheck((OUT_INFO[p.name] || { nut: [] }).nut, p.name + ' ' + p.why)}
     </div>`).join('');
   go('s-out');
 }
@@ -468,6 +1038,289 @@ function showOut(again) {
 function outClick(target, menu) { track('out_link', { target, menu, mood: mood || 'none', seconds: elapsed() }); }
 
 renderHome();
+</script>
+
+<!-- ───────── 음성 기능 (추가) : 깅이 목소리(TTS) + 말로 고르기(음성인식) ───────── -->
+<div class="voice-heard" id="voiceHeard"></div>
+<div class="voice-dock">
+  <button class="voice-speaker" id="voiceSpeaker" onclick="voiceToggleSpeaker()" aria-label="깅이 목소리 끄기/켜기">🔊</button>
+  <button class="voice-mic" id="voiceMic" onclick="voiceListen()" aria-label="말로 고르기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+  </button>
+</div>
+<script>
+(function () {
+  // ── 1) 깅이 목소리: 말풍선이 바뀌면 읽어줘요 ──
+  const synth = window.speechSynthesis;
+  let speakerOn = localStorage.getItem('voiceSpeaker') !== 'off';
+  let koVoice = null;
+  function loadVoice() {
+    if (!synth) return;
+    const vs = synth.getVoices().filter(v => /^ko/i.test(v.lang));
+    // 맑고 어린 느낌의 여성 목소리를 먼저 골라요 (애플 Yuna → 구글 한국의 → MS SunHi/Heami)
+    const prefer = [/yuna|유나/i, /google/i, /sunhi|선희/i, /heami|해미/i, /flo|sandy|shelley/i, /female|여성/i];
+    koVoice = null;
+    for (const re of prefer) { koVoice = vs.find(v => re.test(v.name)); if (koVoice) break; }
+    if (!koVoice) koVoice = vs[0] || null;
+  }
+  if (synth) { loadVoice(); synth.onvoiceschanged = loadVoice; }
+
+  // 이모지·기호를 빼고 읽어요
+  const clean = t => String(t)
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/[…]+/g, ', ').replace(/([.!?,])?\s*\n+/g, (_, p) => (p || '.') + ' ').replace(/,\s*([.!?])/g, '$1').replace(/\s+/g, ' ').trim();
+
+  // 깅이 귀여운 톤: 높은 음, 살짝 빠르게, 문장마다 음높이를 통통 튀게
+  const CUTE = { pitch: 1.75, rate: 1.12 };
+  function speak(text, { force = false } = {}) {
+    if (!synth || (!speakerOn && !force)) return;
+    const t = clean(text);
+    if (!t) return;
+    if (!koVoice) loadVoice();
+    const b = document.getElementById('bubble');
+    // 문장 단위로 나눠서 읽어요 (물음표·느낌표는 끝을 더 올려서)
+    const parts = (t.match(/[^.!?]+[.!?]*/g) || [t]).map(x => x.trim()).filter(Boolean);
+    const token = ++speakToken;
+    // 크롬은 말하는 도중 cancel() 직후 바로 speak()하면 소리가 씹히는 버그가 있어서 잠깐 쉬었다 말해요
+    const busy = synth.speaking || synth.pending;
+    synth.cancel();
+    const run = () => { if (token === speakToken) queue(parts, b); };
+    busy ? setTimeout(run, 80) : run();
+  }
+  let speakToken = 0;
+  function queue(parts, b) {
+    synth.resume();   // 크롬이 가끔 '일시정지' 상태로 멈춰 있는 걸 풀어줘요
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = 'ko-KR';
+      if (koVoice) u.voice = koVoice;
+      const bump = /[?]$/.test(part) ? 0.2 : /[!]$/.test(part) ? 0.12 : (i % 2 ? 0.06 : 0);
+      u.pitch = Math.min(2, CUTE.pitch + bump);
+      u.rate = CUTE.rate;
+      if (i === 0) u.onstart = () => b.classList.add('speaking');
+      if (i === parts.length - 1) u.onend = () => b.classList.remove('speaking');
+      u.onerror = () => b.classList.remove('speaking');
+      synth.speak(u);
+    });
+  }
+  window.voiceSpeak = speak;
+
+  // 기존 say()는 그대로 두고, 읽어주기만 덧붙여요
+  const origSay = window.say;
+  window.say = function (text) { origSay(text); speak(text); };
+
+  function setSpeakerUI() {
+    const btn = document.getElementById('voiceSpeaker');
+    btn.textContent = speakerOn ? '🔊' : '🔇';
+    btn.classList.toggle('off', !speakerOn);
+  }
+  window.voiceToggleSpeaker = function () {
+    speakerOn = !speakerOn;
+    localStorage.setItem('voiceSpeaker', speakerOn ? 'on' : 'off');
+    setSpeakerUI();
+    if (!speakerOn && synth) synth.cancel();
+    toast(speakerOn ? '깅이가 말해줄게! 🔊' : '조용히 있을게 🔇');
+    if (speakerOn) speak(document.getElementById('bubble').textContent);
+    track('voice_speaker', { on: speakerOn });
+  };
+  if (!synth) document.getElementById('voiceSpeaker').style.display = 'none';
+  setSpeakerUI();
+
+  // ── 2) 말로 고르기: 음성인식 ──
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.getElementById('voiceMic');
+  const heard = document.getElementById('voiceHeard');
+  let rec = null, listening = false, heardTimer;
+
+  function showHeard(text, ms = 2200) {
+    heard.textContent = text; heard.classList.add('show');
+    clearTimeout(heardTimer);
+    if (ms) heardTimer = setTimeout(() => heard.classList.remove('show'), ms);
+  }
+
+  window.voiceListen = function () {
+    if (!SR) { toast('이 브라우저는 음성인식이 안 돼요 (크롬·사파리 추천)'); return; }
+    if (listening) { rec.stop(); return; }
+    if (synth) synth.cancel();
+    rec = new SR();
+    rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+    let finalText = '';
+    rec.onstart = () => { listening = true; mic.classList.add('listening'); showHeard('듣고 있어… 🦀', 0); };
+    rec.onresult = e => {
+      let txt = '';
+      for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      showHeard('🎤 ' + txt, 0);
+      if (e.results[e.results.length - 1].isFinal) finalText = txt;
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('마이크 권한을 허용해줘!');
+      else if (e.error === 'no-speech') toast('잘 안 들렸어. 다시 말해줘!');
+    };
+    rec.onend = () => {
+      listening = false; mic.classList.remove('listening');
+      if (finalText) { showHeard('🎤 ' + finalText); handle(finalText); }
+      else heard.classList.remove('show');
+    };
+    rec.start();
+  };
+
+  const has = (t, words) => words.some(w => t.includes(w));
+  const active = () => (document.querySelector('.screen.active') || {}).id;
+
+  function handle(raw) {
+    const t = raw.replace(/\s+/g, ' ').trim();
+    const screen = active();
+    track('voice_command', { screen, text: t.slice(0, 80) });
+
+    // 어디서든 통하는 말
+    if (has(t, ['처음으로', '처음', '홈으로', '돌아가'])) { goHome(); return; }
+    if (has(t, ['조용히', '소리 꺼', '소리꺼', '음소거'])) { if (speakerOn) voiceToggleSpeaker(); return; }
+    if (has(t, ['소리 켜', '소리켜', '말해줘'])) { if (!speakerOn) voiceToggleSpeaker(); return; }
+    if (has(t, ['다시 말해', '뭐라고', '다시 읽어'])) { speak(document.getElementById('bubble').textContent, { force: true }); return; }
+    if (has(t, ['찜 목록', '찜한', '찜 보여', '찜목록'])) { showFav(); return; }
+    if (has(t, ['찜해', '찜 해', '저장해'])) {
+      const b = document.querySelector('.screen.active .fav-btn:not(.on)');
+      if (b) toggleFav(b.dataset.fav); else toast('찜할 메뉴가 안 보여!');
+      return;
+    }
+    if (has(t, ['마이 페이지', '마이페이지', '내 정보'])) { showMy(); return; }
+    if (has(t, ['궁합'])) {
+      const ps = [...document.querySelectorAll('.screen.active .pair')].slice(0, 2);
+      if (ps.length) {
+        // '당근이랑 오이는', '토마토랑 설탕은' 처럼 받침에 맞춰 읽어요
+        const jong = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; };
+        speak(ps.map(p => {
+          const [x, y] = p.querySelector('.pair-top').firstChild.textContent.replace('⚠️', '').split('+').map(v => v.trim());
+          return `${x}${jong(x) ? '이랑' : '랑'} ${y}${jong(y) ? '은' : '는'} 궁합이 안 맞아! ${p.querySelector('.tip').textContent.replace('👉', '')}`;
+        }).join(' '), { force: true });
+      } else speak('지금 메뉴는 궁합 걱정 없어! 맛있게 먹어!', { force: true });
+      return;
+    }
+    if (has(t, ['뭐가 부족', '부족한 거', '부족한 영양', '영양 어때', '영양 알려', '영양소 알려'])) {
+      const dc = document.querySelector('.screen.active .day-check .dc-say');
+      if (dc) { speak(dc.textContent, { force: true }); return; }
+    }
+    if (bodyVoice(t, screen)) return;
+
+    // 해먹을래 / 사먹을래 (기분 화면이 아니어도 바로 통해요)
+    const wantCook = has(t, ['해먹', '해 먹', '요리', '만들어', '만들래', '해볼래']);
+    const wantOut = has(t, ['사먹', '사 먹', '배달', '외식', '시켜', '나가서']);
+
+    if (screen === 's-home') {
+      if (has(t, ['별로', '힘들', '우울', '피곤', '지쳤', '나빠', '나쁜', '슬퍼', '짜증', '최악', '안 좋'])) { pickMood('bad'); return; }
+      if (has(t, ['좋아', '좋았', '좋은', '행복', '최고', '신나', '기뻐', '굿'])) { pickMood('good'); return; }
+      if (has(t, ['그냥', '보통', '쏘쏘', '소소', '그저', '평범', '그럭저럭', '무난'])) { pickMood('soso'); return; }
+      if (has(t, ['추천', '골라', '뭐 먹', '뭐먹'])) { pickMood(mood || 'soso'); return; }
+    }
+    if (wantCook && screen !== 's-cook') { if (!mood) mood = 'soso'; showCook(); return; }
+    if (wantOut && screen !== 's-out') { if (!mood) mood = 'soso'; showOut(); return; }
+
+    if ((screen === 's-fav' || screen === 's-my') && has(t, ['추천', '골라', '뭐 먹', '뭐먹'])) { pickMood(mood || 'soso'); return; }
+    if (screen === 's-cook') { cookVoice(t); return; }
+    if (screen === 's-out') {
+      if (has(t, ['다른', '또', '바꿔', '다시', '별로'])) { showOut(true); return; }
+    }
+    speak(sayHelp(screen), { force: false });
+    toast(sayHelp(screen));
+  }
+
+  // “단백질 못 먹었어”, “우유 안 맞아”, “토마토 알레르기 있어”
+  function bodyVoice(t, screen) {
+    if (has(t, ['영양', '내 몸', '마이', '안 맞는 음식']) && has(t, ['보여', '열어', '체크', '설정', '고를래', '알려줄게'])) { showMy(); return true; }
+    const noWord = has(t, ['안 맞', '안맞', '알레르기', '알러지', '배 아파', '배아파', '두드러기', '탈 나', '탈나', '피해', '못 먹어', '못먹어', '먹으면 안']);
+    const missWord = has(t, ['못 먹었', '못먹었', '부족', '안 먹었', '안먹었', '모자라', '못 챙', '못챙', '필요해', '채우고']);
+    if (noWord && !missWord) {
+      const kinds = AVOIDS.filter(a => [a.k, ...a.words].some(w => wordHit(t, w))).map(a => a.k);
+      // 목록에 없는 재료 이름도 그대로 빼줘요
+      const ings = ingList.filter(i => t.includes(i) && !kinds.some(k => (AVOIDS.find(a => a.k === k).ing || []).includes(i)));
+      if (!kinds.length && !ings.length) {
+        const m = t.match(/([가-힣]{1,8}?)(?:은|는|이|가|을|를|도)?\s*(?:안 ?맞|알레르기|알러지|먹으면|못 ?먹어)/);
+        if (m && m[1]) ings.push(m[1]);
+      }
+      if (!kinds.length && !ings.length) return false;
+      kinds.forEach(k => { if (!body.avoid.includes(k)) body.avoid.push(k); });
+      ings.forEach(i => { if (!body.custom.includes(i)) body.custom.push(i); });
+      bodyChanged();
+      if (screen === 's-cook') renderIngs();
+      say(`${[...kinds, ...ings].join(', ')} 안 맞는구나!\n빼고 골라줄게!`);
+      afterBody(screen);
+      return true;
+    }
+    if (missWord) {
+      const NW = { 단백질:['단백질','단백','고기'], 식이섬유:['식이섬유','섬유','채소','야채'], 비타민C:['비타민','과일'], 칼슘:['칼슘','우유'], 철분:['철분'], 탄수화물:['탄수화물','탄수','밥'] };
+      const ks = Object.keys(NW).filter(k => has(t, NW[k]));
+      if (!ks.length) return false;
+      ks.forEach(k => { if (!body.missing.includes(k)) body.missing.push(k); });
+      bodyChanged();
+      say(`${ks.map(nutLabel).join(', ')} 못 챙겼구나!\n채워줄게!`);
+      afterBody(screen);
+      return true;
+    }
+    return false;
+  }
+  function afterBody(screen) {
+    if (screen === 's-cook' && document.querySelector('#results .card')) setTimeout(recommend, 900);
+    if (screen === 's-out') setTimeout(() => showOut(false, true), 900);
+  }
+
+  function sayHelp(screen) {
+    return ({
+      's-home': '“기분 좋아”, “그냥 그래”, “별로야”처럼 말해줘!',
+      's-energy': '“해먹을래” 또는 “사먹을래”라고 말해줘!',
+      's-cook': '“계란이랑 김치 있어”, “메뉴 골라줘”라고 말해줘!',
+      's-out': '“다른 거 추천해줘”라고 말해줘!',
+      's-my': '“단백질 못 먹었어”, “우유 안 맞아”처럼 말해줘!',
+      's-fav': '“새 메뉴 추천해줘”라고 말해줘!',
+    })[screen] || '다시 말해줘!';
+  }
+
+  // 해먹기 화면: 재료 말하기 → 체크, “골라줘” → 추천
+  function cookVoice(t) {
+    const tight = t.replace(/\s/g, '');
+    const remove = has(t, ['빼', '없어', '없다', '해제', '지워', '취소']);
+    const urgentWord = has(t, ['임박', '상해', '상할', '곧', '유통기한']);
+    // 긴 이름부터 찾아서 '참치캔'과 '참치'처럼 겹치는 걸 막아요
+    const names = [...ingList].sort((a, b) => b.length - a.length);
+    const alias = { 참치: '참치캔', 파: '대파', 달걀: '계란', 마요: '마요네즈', 호박: '애호박', 햄: '스팸' };
+    const found = [];
+    let rest = tight;
+    names.forEach(n => { if (rest.includes(n)) { found.push(n); rest = rest.split(n).join('·'); } });
+    Object.keys(alias).sort((a, b) => b.length - a.length).forEach(a => {
+      const n = alias[a];
+      if (rest.includes(a) && ingList.includes(n) && !found.includes(n)) { found.push(n); rest = rest.split(a).join('·'); }
+    });
+    // “○○ 추가” 처럼 목록에 없는 재료도 넣어줘요
+    const addM = t.match(/([가-힣]{1,6})\s*(?:추가|넣어)/);
+    if (!found.length && addM && !remove) {
+      const v = addM[1].replace(/(을|를|이|가|도|은|는)$/, '');
+      if (v) { if (!ingList.includes(v)) ingList.push(v); found.push(v); }
+    }
+
+    if (found.length) {
+      found.forEach(n => { ingState[n] = remove ? 0 : urgentWord ? 2 : 1; });
+      renderIngs();
+      say(remove ? `${found.join(', ')} 뺐어!` : urgentWord ? `${found.join(', ')} 곧 상하는구나!\n먼저 쓰자!` : `${found.join(', ')} 있구나!\n또 뭐 있게?`);
+      if (has(t, ['골라', '추천', '메뉴'])) setTimeout(recommend, 400);
+      return;
+    }
+    if (has(t, ['골라', '추천', '메뉴', '뭐 해', '뭐해'])) { recommend(); return; }
+    if (has(t, ['레시피', '읽어', '어떻게'])) { readRecipe(); return; }
+    speak(sayHelp('s-cook')); toast(sayHelp('s-cook'));
+  }
+
+  // 1등 레시피를 소리 내어 읽어줘요
+  function readRecipe() {
+    const card = document.querySelector('#results .card');
+    if (!card) { say('먼저 “메뉴 골라줘”라고 해줘!'); return; }
+    const name = card.querySelector('h3').textContent;
+    const steps = [...card.querySelectorAll('ol li')].map((li, i) => `${i + 1}번, ${li.textContent}`);
+    const dc = card.querySelector('.dc-say');
+    const pr = card.querySelector('.pair .tip');
+    speak(`${name} 만드는 법! ${steps.join('. ')}. 맛있게 먹어! ${dc ? '그리고, ' + dc.textContent : ''} ${pr ? '궁합 팁! ' + pr.textContent.replace('👉', '') : ''}`, { force: true });
+  }
+  window.voiceReadRecipe = readRecipe;
+  window.voiceHandle = handle;   // 타이핑으로도 명령을 시험해볼 수 있어요
+})();
 </script>
 <script type="module" src="firebase.js"></script>
 </body>
