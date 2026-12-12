@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>뭐먹게</title>
+<style>
+  :root {
+    --bg: #fdf6ec;
+    --card: #ffffff;
+    --ink: #4a2e22;
+    --sub: #8a7468;
+    --brand: #f26a3d;
+    --brand-soft: #ffe6d6;
+    --line: #f1e2d3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #efe4d6; color: var(--ink);
+    display: flex; justify-content: center;
+  }
+  .phone {
+    position: relative; width: 100%; max-width: 420px; min-height: 100vh;
+    background: var(--bg); padding: 14px 20px 96px; overflow-x: hidden;
+  }
+
+  /* 에셋 시트 / 목업에서 잘라 쓰는 스프라이트 */
+  .spr { display: inline-block; background-repeat: no-repeat; flex: none; }
+  .spr.ink { mix-blend-mode: multiply; }   /* 흰 배경을 크림색에 녹여요 */
+
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .icon-btn { background: none; border: 0; padding: 6px; cursor: pointer; color: var(--ink); }
+  .bell { position: relative; }
+  .bell::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+  .tagline { text-align: center; font-size: 14px; color: var(--sub); margin: 2px 0 14px; }
+
+  .bubble {
+    position: relative; margin: 0 auto 8px; width: fit-content; max-width: 100%;
+    background: #fff; border: 2px solid #f4a98a; border-radius: 999px;
+    padding: 12px 26px; font-size: 18px; font-weight: 800; text-align: center; line-height: 1.45;
+    white-space: pre-line;
+  }
+  .bubble.long { border-radius: 22px; font-size: 16px; font-weight: 700; }
+  .bubble::after {
+    content: ""; position: absolute; bottom: -11px; left: 30%;
+    width: 18px; height: 18px; background: #fff;
+    border-right: 2px solid #f4a98a; border-bottom: 2px solid #f4a98a;
+    transform: skewX(-25deg) rotate(45deg); border-radius: 0 0 4px 0;
+  }
+  .hero { margin: 0 -20px; display: flex; justify-content: center; }
+  .stage { display: flex; justify-content: center; margin: 6px 0 4px; }
+  .stage .spr { transition: transform .3s; }
+  .bounce { animation: bounce .5s; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+
+  .screen { display: none; flex-direction: column; gap: 12px; animation: fade .25s; }
+  .screen.active { display: flex; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .moods { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .sprite-btn { border: 0; background: none; padding: 0; cursor: pointer; transition: transform .1s; }
+  .sprite-btn:active { transform: scale(.95); }
+  .choices { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 4px; }
+  .choices .sprite-btn.pick { filter: drop-shadow(0 4px 8px rgba(242,106,61,.35)); }
+
+  .cta {
+    display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 18px;
+    padding: 14px 16px; box-shadow: 0 3px 10px rgba(120,70,30,.07); cursor: pointer; border: 0; text-align: left; width: 100%;
+    font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.4; font-family: inherit;
+  }
+  .cta .ico { width: 46px; height: 46px; border-radius: 12px; background: var(--brand-soft); display: flex; align-items: center; justify-content: center; font-size: 22px; flex: none; }
+  .cta .arrow { margin-left: auto; color: var(--brand); font-size: 22px; }
+
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .sec-head h2 { font-size: 18px; margin: 0; }
+  .sec-head small { color: var(--sub); font-size: 13px; }
+  .hscroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .food-card { flex: none; width: 116px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 3px 10px rgba(120,70,30,.07); }
+  .food-card .spr { display: block; }
+  .food-card b { display: block; font-size: 14px; padding: 8px 10px 2px; }
+  .food-card span.loc { display: block; font-size: 12px; color: var(--sub); padding: 0 10px 10px; }
+
+  .section-title { font-size: 15px; font-weight: 800; margin: 4px 0 0; }
+  .hint { font-size: 13px; color: var(--sub); margin: 0; }
+  .ings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ing {
+    border: 2px solid transparent; background: #fff; border-radius: 14px; padding: 6px 2px 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; font-size: 13px; font-weight: 600;
+    box-shadow: 0 2px 6px rgba(120,70,30,.06); position: relative; user-select: none; font-family: inherit; color: var(--ink);
+  }
+  .ing .emo { font-size: 30px; height: 40px; line-height: 40px; }
+  .ing.have { border-color: var(--brand); background: var(--brand-soft); }
+  .ing.urgent { border-color: #d93a2b; background: #ffdcd6; }
+  .ing.urgent::after { content: "⏰ 임박"; position: absolute; top: -8px; right: -4px; font-size: 10px; background: #d93a2b; color: #fff; padding: 2px 5px; border-radius: 8px; }
+  .add-row { display: flex; gap: 8px; }
+  .add-row input { flex: 1; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 15px; background: #fff; font-family: inherit; }
+  .add-row button { border: 0; border-radius: 12px; padding: 0 16px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-main {
+    border: 0; border-radius: 999px; padding: 15px; font-size: 17px; font-weight: 800; cursor: pointer;
+    background: var(--brand); color: #fff; box-shadow: 0 4px 12px rgba(242,106,61,.3); font-family: inherit;
+  }
+  .btn-sub { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 12px; font-size: 15px; font-weight: 700; cursor: pointer; color: var(--ink); font-family: inherit; }
+
+  .card { background: #fff; border-radius: 18px; padding: 14px; box-shadow: 0 3px 10px rgba(120,70,30,.07); }
+  .card-top { display: flex; gap: 12px; align-items: center; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .card .meta { font-size: 13px; color: var(--sub); }
+  .card ol { margin: 10px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  .tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+  .tag.ok { background: #e2f3e4; color: #2f7d44; }
+  .tag.miss { background: #fff0d6; color: #a46a00; }
+  .tag.hot { background: #ffdcd6; color: #b8382d; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .links a { font-size: 13px; font-weight: 700; text-decoration: none; padding: 8px 12px; border-radius: 10px; background: #f7efe6; color: var(--ink); }
+  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 16px 0; line-height: 1.6; }
+
+  nav.tabbar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px;
+    background: #fff; border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 5;
+  }
+  nav.tabbar button { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--sub); cursor: pointer; font-family: inherit; }
+  nav.tabbar button.on { color: var(--brand); font-weight: 700; }
+  nav.tabbar svg { width: 26px; height: 26px; }
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: rgba(60,35,25,.9); color: #fff;
+    padding: 10px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 6;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <button class="icon-btn" id="back" onclick="goHome()" aria-label="처음으로">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <span id="logo"></span>
+    <button class="icon-btn bell" onclick="soon('bell','알림은 다음 단계에서 만들게!')" aria-label="알림">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+    </button>
+  </header>
+  <p class="tagline">오늘 저녁, 뭐 먹을지 같이 정할게!</p>
+
+  <div class="bubble" id="bubble">오늘 기분 어땠게? 🦀</div>
+
+  <!-- 홈: 기분 선택 -->
+  <section class="screen active" id="s-home">
+    <div class="hero" id="hero"></div>
+    <div class="moods" id="moods"></div>
+    <button class="cta" onclick="pickMood(mood || 'soso')">
+      <span class="ico">🍴</span>
+      <span>깅이가<br>지금 딱 맞는 저녁을 추천할게!</span>
+      <span class="arrow">›</span>
+    </button>
+    <div class="sec-head"><h2>⛰️ 제주 오늘의 추천</h2><small>더보기 ›</small></div>
+    <div class="hscroll" id="jeju"></div>
+  </section>
+
+  <!-- 해먹을래 / 사먹을래 -->
+  <section class="screen" id="s-energy">
+    <div class="stage" id="stage-energy"></div>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <!-- 해먹기: 재료 → 메뉴 -->
+  <section class="screen" id="s-cook">
+    <div class="stage" id="stage-cook"></div>
+    <p class="section-title">냉장고에 뭐 있게?</p>
+    <p class="hint">한 번 누르면 <b>있음</b>, 두 번 누르면 <b>유통기한 임박</b>, 세 번 누르면 해제돼요.</p>
+    <div class="ings" id="ings"></div>
+    <div class="add-row">
+      <input id="newIng" placeholder="다른 재료 직접 입력 (예: 어묵)" onkeydown="if(event.key==='Enter')addIng()">
+      <button onclick="addIng()">추가</button>
+    </div>
+    <button class="btn-main" onclick="recommend()">메뉴 골라줘!</button>
+    <div id="results" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- 사먹기: 혼밥 / 배달 -->
+  <section class="screen" id="s-out">
+    <div class="stage" id="stage-out"></div>
+    <div id="outList" style="display:flex;flex-direction:column;gap:12px"></div>
+    <button class="btn-sub" onclick="showOut(true)">🔄 다른 거 추천해줘</button>
+  </section>
+</div>
+
+<nav class="tabbar">
+  <button class="on" id="tab-home" onclick="goHome()">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11h2.5v9h5.5v-6h3v6H19v-9h2.5z"/></svg>홈</button>
+  <button id="tab-rec" onclick="pickMood(mood || 'soso')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v7a2 2 0 0 0 2 2M10 3v7a2 2 0 0 1-2 2v9M8 3v6M17 21V3c-2 1-3 4-3 7s1 4 3 4"/></svg>추천</button>
+  <button onclick="soon('favorites','찜한 메뉴는 다음 단계에서 만들게!')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>찜한 메뉴</button>
+  <button onclick="soon('my','마이 페이지는 다음 단계에서 만들게!')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>마이</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+// ───────── 스프라이트 좌표 (assets/src/sheet.webp 1536×1024, mockup.webp 1024×1536) ─────────
+const SHEET = { src: 'assets/src/sheet.webp', W: 1536 };
+const MOCK  = { src: 'assets/src/mockup.webp', W: 1024 };
+const S = {
+  logo:     [SHEET, 40, 22, 318, 150],
+  heroScene:[MOCK, 125, 452, 775, 292],
+  // 깅이 표정
+  wink:     [SHEET, 388, 28, 352, 206],
+  love:     [SHEET, 1112, 22, 240, 206],
+  hmm:      [SHEET, 538, 250, 248, 184],
+  tired:    [SHEET, 850, 252, 264, 182],
+  proud:    [SHEET, 1190, 232, 330, 200],
+  // 버튼
+  good:     [SHEET, 834, 450, 222, 106],
+  soso:     [SHEET, 1062, 450, 224, 106],
+  bad:      [SHEET, 1294, 450, 234, 106],
+  cook:     [SHEET, 74, 576, 348, 110],
+  out:      [SHEET, 454, 576, 340, 110],
+  // 음식
+  stew:     [SHEET, 10, 708, 230, 178],
+  mackerel: [SHEET, 238, 722, 228, 154],
+  gimbap:   [SHEET, 468, 716, 210, 150],
+  noodle:   [SHEET, 686, 712, 198, 172],
+  salad:    [SHEET, 886, 712, 192, 172],
+  chicken:  [SHEET, 1086, 714, 218, 162],
+  eggrice:  [SHEET, 1312, 706, 208, 178],
+  // 목업 속 제주 음식 사진
+  jStew:    [MOCK, 155, 1118, 233, 158],
+  jFish:    [MOCK, 405, 1118, 233, 158],
+  jNoodle:  [MOCK, 655, 1118, 232, 158],
+  // 재료 아이콘
+  양파:  [SHEET, 806, 598, 62, 90],
+  당근:  [SHEET, 868, 590, 60, 98],
+  대파:  [SHEET, 926, 588, 50, 100],
+  버섯:  [SHEET, 972, 610, 64, 74],
+  감자:  [SHEET, 1036, 612, 70, 70],
+  토마토:[SHEET, 1104, 612, 74, 70],
+  계란:  [SHEET, 1180, 608, 60, 76],
+  베이컨:[SHEET, 1242, 600, 74, 74],
+  두부:  [SHEET, 1314, 604, 66, 74],
+  배추:  [SHEET, 1378, 590, 68, 98],
+  김치:  [SHEET, 1444, 604, 90, 80],
+};
+// 높이 기준(h) 또는 너비 기준(w)으로 잘라 보여줘요
+function spr(key, { w, h, blend = true } = {}) {
+  const [img, x, y, cw, ch] = S[key];
+  const s = w ? w / cw : h / ch;
+  return `<span class="spr${blend ? ' ink' : ''}" style="width:${cw * s}px;height:${ch * s}px;` +
+    `background-image:url(${img.src});background-size:${img.W * s}px auto;background-position:-${x * s}px -${y * s}px"></span>`;
+}
+
+// ───────── 깅이 대사 ─────────
+const LINES = {
+  good: { face: 'love',  talk: ['오늘 좋은 일 있었게? 나도 집게가 들썩들썩!', '기분 좋은 날엔 맛있는 거 먹어야지!'], ask: '해먹을래? 사먹을래?' },
+  soso: { face: 'proud', talk: ['그냥저냥한 하루였구나. 그런 날도 있지!', '오늘도 수고했어. 밥은 꼭 챙겨 먹자!'], ask: '해먹을래? 사먹을래?' },
+  bad:  { face: 'tired', talk: ['많이 힘들었구나… 내가 옆에 있을게.', '토닥토닥… 오늘은 무리하지 말자.'], ask: '요리는 쉬어도 괜찮아.\n지금 바로 찾아볼게!' },
+};
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// ───────── 재료 & 레시피 (데모용 데이터) ─────────
+const EMOJI = { 밥:'🍚', 참치캔:'🥫', 스팸:'🥩', 라면:'🍜', 치즈:'🧀', 애호박:'🥒', 마요네즈:'🧴', 어묵:'🍢' };
+const BASE_INGS = ['밥','계란','김치','두부','대파','양파','감자','당근','버섯','토마토','배추','베이컨','참치캔','스팸','라면','치즈','애호박','마요네즈','어묵'];
+const RECIPES = [
+  { name:'계란볶음밥', img:'eggrice', time:'10분', need:['밥','계란','대파'], steps:['대파를 기름에 볶아 파기름을 내요','계란을 스크램블하고 밥을 넣어 볶아요','간장 한 바퀴, 소금 약간으로 마무리'] },
+  { name:'김치볶음밥', img:'eggrice', time:'15분', need:['밥','김치','계란'], steps:['김치를 잘게 썰어 기름에 볶아요','밥을 넣고 고루 볶아요','계란 프라이를 올리면 완성'] },
+  { name:'베이컨볶음밥', img:'eggrice', time:'10분', need:['밥','베이컨','양파'], steps:['베이컨을 바삭하게 볶아요','양파를 넣고 투명해질 때까지 볶아요','밥을 넣고 소금·후추로 간'] },
+  { name:'참치마요덮밥', time:'5분', need:['밥','참치캔','마요네즈'], steps:['참치 기름을 빼요','마요네즈와 간장 약간을 섞어요','밥 위에 올리고 김가루 솔솔'] },
+  { name:'스팸마요덮밥', time:'10분', need:['밥','스팸','계란'], steps:['스팸을 깍둑썰어 노릇하게 구워요','계란을 스크램블해요','밥 위에 올리고 마요네즈 뿌리기'] },
+  { name:'김치찌개', img:'stew', time:'20분', need:['김치','두부','참치캔'], steps:['김치를 냄비에 볶아요','물 2컵과 참치를 넣고 끓여요','두부를 넣고 5분 더 끓여요'] },
+  { name:'배추된장국', img:'noodle', time:'15분', need:['배추','두부','대파'], steps:['물 2컵에 된장 1숟가락을 풀어요','배추와 두부를 넣고 끓여요','대파를 올리고 불 끄기'] },
+  { name:'업그레이드 라면', img:'noodle', time:'5분', need:['라면','계란','대파'], steps:['물이 끓으면 면과 스프를 넣어요','대파를 넣고 계란을 톡','30초 뒤 불 끄기'] },
+  { name:'치즈라면', img:'noodle', time:'5분', need:['라면','치즈'], steps:['라면을 평소처럼 끓여요','불 끄기 직전 치즈 한 장','휘젓지 말고 그대로 먹기'] },
+  { name:'두부부침', time:'10분', need:['두부','계란'], steps:['두부를 도톰하게 썰어 물기를 빼요','계란물을 입혀 앞뒤로 부쳐요','간장에 콕 찍어 먹어요'] },
+  { name:'감자채볶음', time:'15분', need:['감자','양파'], steps:['감자와 양파를 채 썰어요','감자를 물에 헹궈 전분을 빼요','기름에 볶다가 소금으로 간'] },
+  { name:'당근계란볶음', time:'10분', need:['당근','계란'], steps:['당근을 얇게 채 썰어 볶아요','숨이 죽으면 계란을 넣어 스크램블','소금 약간으로 마무리'] },
+  { name:'애호박전', time:'15분', need:['애호박','계란'], steps:['애호박을 동글게 썰어 소금 약간','계란물을 입혀요','약불에 노릇하게 부쳐요'] },
+  { name:'버섯양파볶음', time:'10분', need:['버섯','양파'], steps:['버섯과 양파를 먹기 좋게 썰어요','센불에 빠르게 볶아요','굴소스나 간장으로 간'] },
+  { name:'토마토계란볶음', time:'10분', need:['토마토','계란'], steps:['계란을 반숙으로 볶아 덜어둬요','토마토를 볶아 즙을 내요','계란을 다시 넣고 소금·설탕 약간'] },
+  { name:'어묵볶음', time:'10분', need:['어묵','양파'], steps:['어묵과 양파를 썰어요','기름에 함께 볶아요','간장·설탕·물엿 약간으로 마무리'] },
+];
+
+// ───────── 사먹기 추천 (기분별) ─────────
+const OUT = {
+  good: [
+    { img:'mackerel', name:'고등어구이 정식', why:'기분 좋은 날엔 제대로 된 한 상!' },
+    { img:'chicken',  name:'치킨', why:'오늘은 축하하는 날이니까!' },
+    { img:'gimbap',   name:'김밥 한 줄 + 라면', why:'가볍게, 신나게 한 끼!' },
+    { img:'salad',    name:'샐러드·포케', why:'좋은 기분 그대로 산뜻하게.' },
+  ],
+  soso: [
+    { img:'noodle',   name:'고기국수', why:'혼자 후루룩 먹기 딱 좋아.' },
+    { img:'eggrice',  name:'덮밥', why:'든든하게 한 그릇 채우자.' },
+    { img:'gimbap',   name:'김밥', why:'빨리 먹고 푹 쉬자.' },
+    { img:'salad',    name:'샐러드·포케', why:'가볍게 먹고 싶을 땐 이거!' },
+  ],
+  bad: [
+    { img:'stew',     name:'김치찌개', why:'뜨끈한 국물이 속을 달래줄 거야.' },
+    { img:'noodle',   name:'국수·칼국수', why:'부드럽고 따뜻한 게 최고야.' },
+    { img:'chicken',  name:'치킨', why:'오늘은 치킨이 위로해 줄 차례!' },
+    { img:'eggrice',  name:'계란덮밥', why:'입맛 없을 땐 순한 맛으로.' },
+  ],
+};
+const JEJU = [
+  { img:'jStew',   name:'흑돼지 김치찌개', loc:'제주 스타일' },
+  { img:'jFish',   name:'고등어구이 정식', loc:'든든한 한 끼' },
+  { img:'jNoodle', name:'제주 고기국수', loc:'제주 로컬맛' },
+];
+
+// ───────── 이벤트 기록 (firebase.js가 로드되면 Analytics로 전송) ─────────
+window.__trackQueue = window.__trackQueue || [];
+let startedAt = Date.now();                 // 성공 기준: 기분 선택~메뉴 결정 30초
+function track(name, params = {}) {
+  if (window.__trackSend) window.__trackSend(name, params);
+  else window.__trackQueue.push([name, params]);
+}
+const elapsed = () => Math.round((Date.now() - startedAt) / 1000);
+
+// ───────── 상태 & 공통 ─────────
+let mood = null;
+const ingState = {};          // 재료명 → 0 없음 / 1 있음 / 2 임박
+const ingList = [...BASE_INGS];
+let outSeed = 0;
+const $ = id => document.getElementById(id);
+
+function say(text) {
+  const b = $('bubble');
+  b.textContent = text;
+  b.classList.toggle('long', text.length > 16);
+}
+function face(stageId, key) {
+  const el = $(stageId);
+  el.innerHTML = spr(key, { h: 150 });
+  el.firstChild.classList.add('bounce');
+}
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  $('tab-home').classList.toggle('on', id === 's-home');
+  $('tab-rec').classList.toggle('on', id !== 's-home');
+  window.scrollTo(0, 0);
+}
+let toastTimer;
+function soon(feature, msg) { track('coming_soon', { feature }); toast(msg); }
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// ───────── 홈 ─────────
+function renderHome() {
+  $('logo').innerHTML = spr('logo', { h: 56 });
+  $('hero').innerHTML = spr('heroScene', { w: Math.min(420, window.innerWidth), blend: false });
+  const bw = Math.floor((Math.min(420, window.innerWidth) - 40 - 12) / 3);
+  $('moods').innerHTML = ['good','soso','bad'].map(m =>
+    `<button class="sprite-btn" onclick="pickMood('${m}')" aria-label="${{good:'좋음',soso:'보통',bad:'별로'}[m]}">${spr(m, { w: bw })}</button>`).join('');
+  $('jeju').innerHTML = JEJU.map(j =>
+    `<div class="food-card">${spr(j.img, { w: 116, blend: false })}<b>${j.name}</b><span class="loc">📍 ${j.loc}</span></div>`).join('');
+}
+function goHome() { mood = null; startedAt = Date.now(); say('오늘 기분 어땠게? 🦀'); go('s-home'); }
+
+// ───────── 기분 → 해먹을래 / 사먹을래 ─────────
+function pickMood(m) {
+  mood = m;
+  startedAt = Date.now();
+  track('mood_select', { mood: m });
+  const L = LINES[m];
+  say(pick(L.talk) + '\n' + L.ask);
+  face('stage-energy', L.face);
+  // 기분이 별로면 '사먹을래'를 위에, 아니면 '해먹을래'를 위에 둬요
+  const order = m === 'bad' ? ['out', 'cook'] : ['cook', 'out'];
+  $('choices').innerHTML = order.map((k, i) =>
+    `<button class="sprite-btn${i === 0 ? ' pick' : ''}" onclick="${k === 'cook' ? 'showCook()' : 'showOut()'}" aria-label="${k === 'cook' ? '해먹을래' : '사먹을래'}">${spr(k, { w: 260 })}</button>`).join('');
+  go('s-energy');
+}
+
+// ───────── 해먹기 ─────────
+function showCook() {
+  track('choose_path', { path: 'cook', mood: mood || 'none' });
+  say(mood === 'bad' ? '힘든데도 해먹는 거야? 대단해!\n재료만 골라봐!' : '재료만 골라봐!');
+  face('stage-cook', 'hmm');
+  $('results').innerHTML = '';
+  renderIngs();
+  go('s-cook');
+}
+function renderIngs() {
+  $('ings').innerHTML = ingList.map(n => {
+    const s = ingState[n] || 0;
+    const icon = S[n] ? spr(n, { h: 40 }) : `<span class="emo">${EMOJI[n] || '🥄'}</span>`;
+    return `<button class="ing ${s === 1 ? 'have' : s === 2 ? 'urgent' : ''}" onclick="toggleIng('${n}')">${icon}${n}</button>`;
+  }).join('');
+}
+function toggleIng(n) { ingState[n] = ((ingState[n] || 0) + 1) % 3; renderIngs(); }
+function addIng() {
+  const v = $('newIng').value.trim();
+  if (!v) return;
+  if (!ingList.includes(v)) ingList.push(v);
+  ingState[v] = 1; $('newIng').value = ''; renderIngs();
+}
+function recommend() {
+  const have = Object.keys(ingState).filter(k => ingState[k] > 0);
+  const urgent = have.filter(k => ingState[k] === 2);
+  if (!have.length) { say('재료를 하나라도 골라줘! 🥺'); return; }
+
+  const scored = RECIPES.map(r => {
+    const got = r.need.filter(n => have.includes(n));
+    const miss = r.need.filter(n => !have.includes(n));
+    const hot = got.filter(n => urgent.includes(n));
+    return { ...r, got, miss, hot, score: got.length * 10 - miss.length * 12 + hot.length * 8 };
+  }).filter(r => r.got.length > 0 && r.miss.length <= 1)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  if (!scored.length) {
+    $('results').innerHTML = `<div class="empty">이 재료로는 아직 모르겠어… 🦀<br>재료를 더 골라주거나 사먹는 건 어때?</div>`;
+    track('recommend_empty', { ingredients: have.length });
+    say('음… 이 재료론 어려워.\n오늘은 사먹을래?');
+    face('stage-cook', 'tired');
+    return;
+  }
+  const top = scored[0];
+  track('recommend_menu', { mood: mood || 'none', top_menu: top.name, ingredients: have.length, urgent: urgent.length, seconds: elapsed() });
+  face('stage-cook', 'proud');
+  say(top.hot.length ? `${top.hot.join(', ')} 곧 상해!\n오늘은 ${top.name} 어때?` : `맛있는 거 골라줄게!\n오늘은 ${top.name} 어때?`);
+
+  $('results').innerHTML = scored.map(r => `
+    <div class="card">
+      <div class="card-top">
+        ${r.img ? spr(r.img, { w: 78 }) : ''}
+        <div>
+          <h3>${r.name}</h3>
+          <div class="meta">⏱ ${r.time} · ${r.need.join(', ')}</div>
+        </div>
+      </div>
+      <div class="tags">
+        ${r.hot.length ? `<span class="tag hot">⏰ 임박 재료 해결: ${r.hot.join(', ')}</span>` : ''}
+        ${r.miss.length ? `<span class="tag miss">부족: ${r.miss.join(', ')}</span>` : `<span class="tag ok">지금 바로 가능!</span>`}
+      </div>
+      <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      ${r.miss.length ? `<div class="links">${r.miss.map(m =>
+        `<a href="https://www.coupang.com/np/search?q=${encodeURIComponent(m)}" target="_blank" onclick="track('buy_ingredient',{ingredient:'${m}'})">🛒 ${m} 사러 가기</a>`).join('')}</div>` : ''}
+    </div>`).join('');
+}
+
+// ───────── 사먹기 ─────────
+function showOut(again) {
+  if (again) outSeed++;
+  const list = OUT[mood || 'soso'];
+  const picks = [0, 1].map(i => list[(outSeed * 2 + i) % list.length]);
+  track(again ? 'out_reroll' : 'choose_path', again ? { mood: mood || 'none' } : { path: 'out', mood: mood || 'none' });
+  say(mood === 'bad' ? '지금 바로 찾아볼게!\n누워만 있어 🦀' : '지금 바로 찾아볼게!');
+  face('stage-out', mood === 'bad' ? 'love' : 'wink');
+  $('outList').innerHTML = picks.map(p => `
+    <div class="card">
+      <div class="card-top">
+        ${spr(p.img, { w: 92 })}
+        <div><h3>${p.name}</h3><div class="meta">${p.why}</div></div>
+      </div>
+      <div class="links">
+        <a href="https://map.naver.com/p/search/${encodeURIComponent('혼밥 ' + p.name)}" target="_blank" onclick="outClick('naver','${p.name}')">📍 근처 혼밥집</a>
+        <a href="https://map.kakao.com/?q=${encodeURIComponent(p.name)}" target="_blank" onclick="outClick('kakao','${p.name}')">🗺 카카오맵</a>
+        <a href="https://www.baemin.com/" target="_blank" onclick="outClick('baemin','${p.name}')">🛵 배달앱</a>
+      </div>
+    </div>`).join('');
+  go('s-out');
+}
+
+function outClick(target, menu) { track('out_link', { target, menu, mood: mood || 'none', seconds: elapsed() }); }
+
+renderHome();
+</script>
+<script type="module" src="firebase.js"></script>
+</body>
+</html>
