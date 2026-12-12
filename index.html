@@ -204,6 +204,14 @@
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .switch.on { background: var(--brand); }
   .switch.on::after { left: 23px; }
+  .voice-set { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .voice-set .chips .chip { padding: 7px 11px; font-size: 13px; }
+  .slider { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .slider .row { display: flex; justify-content: space-between; }
+  .slider .row b { color: var(--brand); }
+  .slider input[type=range] { width: 100%; accent-color: var(--brand); height: 28px; }
+  .slider .ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); font-weight: 600; }
+  .slider select { border: 2px solid var(--line); border-radius: 12px; padding: 9px 10px; font-size: 15px; background: #fff; font-family: inherit; color: var(--ink); }
   .link-btn { border: 0; background: none; color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: underline; font-family: inherit; padding: 4px 0; }
   .my-tabs { display: flex; gap: 8px; }
 
@@ -335,6 +343,24 @@
     <div class="body-card">
       <h4>⚙️ 설정</h4>
       <div class="set-row">🔊 깅이 목소리<button class="switch" id="swVoice" onclick="voiceToggleSpeaker(); renderProfile()" aria-label="깅이 목소리"></button></div>
+      <div class="voice-set" id="voiceSet">
+        <div class="chips" id="voicePresets"></div>
+        <label class="slider">
+          <span class="row">음 높이 <b id="vPitchVal"></b></span>
+          <input type="range" id="vPitch" min="0.5" max="2" step="0.05">
+          <span class="ends"><span>낮고 차분하게</span><span>높고 귀엽게</span></span>
+        </label>
+        <label class="slider">
+          <span class="row">말하는 속도 <b id="vRateVal"></b></span>
+          <input type="range" id="vRate" min="0.6" max="1.6" step="0.02">
+          <span class="ends"><span>천천히</span><span>빠르게</span></span>
+        </label>
+        <label class="slider">
+          <span class="row">목소리 종류</span>
+          <select id="vVoice"></select>
+        </label>
+        <button class="btn-sub" onclick="voicePreview()">▶ 미리 듣기</button>
+      </div>
       <button class="link-btn" onclick="resetMy()">기록 모두 지우기</button>
     </div>
     <div class="body-card">
@@ -1054,9 +1080,25 @@ renderHome();
   const synth = window.speechSynthesis;
   let speakerOn = localStorage.getItem('voiceSpeaker') !== 'off';
   let koVoice = null;
+  // ── 목소리 설정: 마이 페이지에서 직접 바꿔요 (이 기기에 저장) ──
+  const VOICE_PRESETS = [
+    { k: 'gingi',   label: '⭐ 깅이 기본',  pitch: 1.1,  rate: 1.28 },   // 직접 맞춘 목소리
+    { k: 'natural', label: '🙂 자연스러운', pitch: 1.1,  rate: 0.98 },
+    { k: 'cute',    label: '🦀 귀여운',     pitch: 1.75, rate: 1.12 },
+    { k: 'baby',    label: '🍼 아기',       pitch: 2,    rate: 1.2 },
+    { k: 'calm',    label: '🌙 차분한',     pitch: 0.95, rate: 0.9 },
+  ];
+  let voiceCfg = { pitch: 1.1, rate: 1.28, voice: '' };
+  try { voiceCfg = { ...voiceCfg, ...JSON.parse(localStorage.getItem('voiceCfg') || '{}') }; } catch (e) {}
+  const saveVoiceCfg = () => { try { localStorage.setItem('voiceCfg', JSON.stringify(voiceCfg)); } catch (e) {} };
+
   function loadVoice() {
     if (!synth) return;
     const vs = synth.getVoices().filter(v => /^ko/i.test(v.lang));
+    fillVoiceSelect(vs);
+    // 직접 고른 목소리가 있으면 그걸 써요
+    const chosen = voiceCfg.voice && vs.find(v => v.name === voiceCfg.voice);
+    if (chosen) { koVoice = chosen; return; }
     // 맑고 어린 느낌의 여성 목소리를 먼저 골라요 (애플 Yuna → 구글 한국의 → MS SunHi/Heami)
     const prefer = [/yuna|유나/i, /google/i, /sunhi|선희/i, /heami|해미/i, /flo|sandy|shelley/i, /female|여성/i];
     koVoice = null;
@@ -1070,8 +1112,8 @@ renderHome();
     .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
     .replace(/[…]+/g, ', ').replace(/([.!?,])?\s*\n+/g, (_, p) => (p || '.') + ' ').replace(/,\s*([.!?])/g, '$1').replace(/\s+/g, ' ').trim();
 
-  // 깅이 귀여운 톤: 높은 음, 살짝 빠르게, 문장마다 음높이를 통통 튀게
-  const CUTE = { pitch: 1.75, rate: 1.12 };
+  // 깅이 목소리: 살짝만 높게, 보통 빠르기로 자연스럽게 (너무 높으면 기계 같아져요)
+  const CUTE = voiceCfg;   // 마이 페이지 설정값을 그대로 써요
   function speak(text, { force = false } = {}) {
     if (!synth || (!speakerOn && !force)) return;
     const t = clean(text);
@@ -1094,7 +1136,7 @@ renderHome();
       const u = new SpeechSynthesisUtterance(part);
       u.lang = 'ko-KR';
       if (koVoice) u.voice = koVoice;
-      const bump = /[?]$/.test(part) ? 0.2 : /[!]$/.test(part) ? 0.12 : (i % 2 ? 0.06 : 0);
+      const bump = /[?]$/.test(part) ? 0.05 : /[!]$/.test(part) ? 0.02 : 0;
       u.pitch = Math.min(2, CUTE.pitch + bump);
       u.rate = CUTE.rate;
       if (i === 0) u.onstart = () => b.classList.add('speaking');
@@ -1104,6 +1146,53 @@ renderHome();
     });
   }
   window.voiceSpeak = speak;
+
+  function fillVoiceSelect(vs) {
+    const sel = document.getElementById('vVoice');
+    if (!sel) return;
+    sel.innerHTML = `<option value="">깅이 추천 (자동)</option>` +
+      vs.map(v => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name.replace(/</g, '&lt;')}</option>`).join('');
+    sel.value = vs.some(v => v.name === voiceCfg.voice) ? voiceCfg.voice : '';
+  }
+  function renderVoiceSet() {
+    const near = (a, b) => Math.abs(a - b) < 0.001;
+    document.getElementById('voicePresets').innerHTML = VOICE_PRESETS.map(p =>
+      `<button class="chip${near(p.pitch, voiceCfg.pitch) && near(p.rate, voiceCfg.rate) ? ' on' : ''}" onclick="voicePreset('${p.k}')">${p.label}</button>`).join('');
+    document.getElementById('vPitch').value = voiceCfg.pitch;
+    document.getElementById('vRate').value = voiceCfg.rate;
+    document.getElementById('vPitchVal').textContent = voiceCfg.pitch.toFixed(2);
+    document.getElementById('vRateVal').textContent = voiceCfg.rate.toFixed(2) + '배';
+  }
+  window.voicePreset = function (k) {
+    const p = VOICE_PRESETS.find(x => x.k === k);
+    voiceCfg.pitch = p.pitch; voiceCfg.rate = p.rate;
+    saveVoiceCfg(); renderVoiceSet();
+    track('voice_preset', { preset: k });
+    voicePreview();
+  };
+  window.voicePreview = function () {
+    speak(`안녕! 나는 깅이야. 오늘 저녁 뭐 먹을지 같이 정해볼까?`, { force: true });
+  };
+  // 슬라이더를 놓을 때 바로 들려줘요
+  ['vPitch', 'vRate'].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => {
+      voiceCfg[id === 'vPitch' ? 'pitch' : 'rate'] = parseFloat(el.value);
+      saveVoiceCfg(); renderVoiceSet();
+    });
+    el.addEventListener('change', () => { track('voice_adjust', { pitch: voiceCfg.pitch, rate: voiceCfg.rate }); voicePreview(); });
+  });
+  document.getElementById('vVoice').addEventListener('change', e => {
+    voiceCfg.voice = e.target.value; saveVoiceCfg(); loadVoice(); voicePreview();
+  });
+  // 말로도 바꿀 수 있어요: “목소리 높게”, “더 천천히”
+  window.voiceNudge = function (what, dir) {
+    if (what === 'pitch') voiceCfg.pitch = Math.min(2, Math.max(0.5, +(voiceCfg.pitch + dir * 0.15).toFixed(2)));
+    else voiceCfg.rate = Math.min(1.6, Math.max(0.6, +(voiceCfg.rate + dir * 0.1).toFixed(2)));
+    saveVoiceCfg(); renderVoiceSet(); voicePreview();
+  };
+  if (!synth) document.getElementById('voiceSet').style.display = 'none';
+  renderVoiceSet();
 
   // 기존 say()는 그대로 두고, 읽어주기만 덧붙여요
   const origSay = window.say;
@@ -1175,7 +1264,7 @@ renderHome();
     // 어디서든 통하는 말
     if (has(t, ['처음으로', '처음', '홈으로', '돌아가'])) { goHome(); return; }
     if (has(t, ['조용히', '소리 꺼', '소리꺼', '음소거'])) { if (speakerOn) voiceToggleSpeaker(); return; }
-    if (has(t, ['소리 켜', '소리켜', '말해줘'])) { if (!speakerOn) voiceToggleSpeaker(); return; }
+    if (has(t, ['소리 켜', '소리켜', '말해줘']) && !has(t, ['천천히', '빨리', '빠르', '느리', '높', '낮', '목소리'])) { if (!speakerOn) voiceToggleSpeaker(); return; }
     if (has(t, ['다시 말해', '뭐라고', '다시 읽어'])) { speak(document.getElementById('bubble').textContent, { force: true }); return; }
     if (has(t, ['찜 목록', '찜한', '찜 보여', '찜목록'])) { showFav(); return; }
     if (has(t, ['찜해', '찜 해', '저장해'])) {
@@ -1184,6 +1273,14 @@ renderHome();
       return;
     }
     if (has(t, ['마이 페이지', '마이페이지', '내 정보'])) { showMy(); return; }
+    if (has(t, ['목소리', '말투'])) {
+      if (has(t, ['높', '귀엽'])) { voiceNudge('pitch', 1); return; }
+      if (has(t, ['낮', '차분'])) { voiceNudge('pitch', -1); return; }
+      if (has(t, ['빠르', '빨리'])) { voiceNudge('rate', 1); return; }
+      if (has(t, ['느리', '천천히'])) { voiceNudge('rate', -1); return; }
+    }
+    if (has(t, ['천천히 말', '더 천천히'])) { voiceNudge('rate', -1); return; }
+    if (has(t, ['빨리 말', '더 빨리'])) { voiceNudge('rate', 1); return; }
     if (has(t, ['궁합'])) {
       const ps = [...document.querySelectorAll('.screen.active .pair')].slice(0, 2);
       if (ps.length) {
